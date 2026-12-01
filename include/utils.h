@@ -33,8 +33,13 @@ void set_solid_bkg(palette_color_t color);
 #define BKG_COLOR_GAMEOVER  RGB8( 64,  0,  0)   /* dark red    — danger */
 #define BKG_COLOR_WIN       RGB8( 48, 40,  0)   /* dark gold   — victory */
 #define BKG_COLOR_CREDITS   RGB8(  0, 32, 48)   /* dark teal   — end roll */
+/* Blocking fades, DMG and CGB. After fade_to_black() the palettes stay black
+ * until fade_from_black() or fade_reset(). */
 void fade_to_black(uint8_t frames);
 void fade_from_black(uint8_t frames);
+void fade_reset(void);
+/* level 0 = unchanged .. 3 = black. */
+palette_color_t color_darken(palette_color_t color, uint8_t level);
 
 /**
  * @brief Waits for any button press and clears the input buffer

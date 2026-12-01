@@ -19,6 +19,7 @@ void show_game_over_screen(GameOverReason reason, uint16_t score) BANKED {
     /* Initialize clean scene (disable LCD, hide sprites, clear VRAM, reset palettes) */
     scene_init_clean();
     set_solid_bkg(BKG_COLOR_GAMEOVER);
+    fade_to_black(1u); /* draw unseen, fade in below */
 
     /* Display game over title centered vertically at row 8 */
     const char *message = game_over_messages[reason];

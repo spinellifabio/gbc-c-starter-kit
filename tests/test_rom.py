@@ -53,6 +53,7 @@ class Utils(RomCase):
         "int_to_str 0", "int_to_str 65535", "int_to_str zero-pad", "int_to_str min_digits < digits",
         "int_to_str inner zeros", "tile of space", "tile of A", "tile of ~",
         "tile below space -> space", "tile DEL -> space", "tile high bit -> space",
+        "cgb fade out is black", "cgb fade in restores", "cgb fade_reset restores",
     )
 
 
