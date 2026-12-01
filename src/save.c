@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include "save.h"
 
 #include <gb/gb.h>
@@ -60,7 +62,7 @@ static SaveStatus classify(const uint8_t *buf) {
     return SAVE_VALID;
 }
 
-void save_init(void) {
+void save_init(void) BANKED {
     /* Touch SRAM once so the MBC RAM gate is exercised, then leave disabled. */
     __critical {
         ENABLE_RAM;
@@ -69,14 +71,14 @@ void save_init(void) {
     }
 }
 
-SaveStatus save_slot_status(uint8_t i) {
+SaveStatus save_slot_status(uint8_t i) BANKED {
     uint8_t buf[SAVE_SLOT_STRIDE];
     if (i >= SAVE_SLOT_COUNT) return SAVE_EMPTY;
     sram_read_slot(i, buf);
     return classify(buf);
 }
 
-SaveStatus save_slot_read(uint8_t i, SaveSlot *out) {
+SaveStatus save_slot_read(uint8_t i, SaveSlot *out) BANKED {
     uint8_t buf[SAVE_SLOT_STRIDE];
     SaveStatus status;
     if (i >= SAVE_SLOT_COUNT) return SAVE_EMPTY;
@@ -88,7 +90,7 @@ SaveStatus save_slot_read(uint8_t i, SaveSlot *out) {
     return status;
 }
 
-uint8_t save_slot_write(uint8_t i, SaveSlot *in) {
+uint8_t save_slot_write(uint8_t i, SaveSlot *in) BANKED {
     if (i >= SAVE_SLOT_COUNT) return 0u;
     memcpy(in->magic, SAVE_MAGIC, 4);
     in->version = SAVE_FORMAT_VERSION;
@@ -98,14 +100,14 @@ uint8_t save_slot_write(uint8_t i, SaveSlot *in) {
     return 1u;
 }
 
-void save_slot_erase(uint8_t i) {
+void save_slot_erase(uint8_t i) BANKED {
     uint8_t buf[SAVE_SLOT_STRIDE];
     if (i >= SAVE_SLOT_COUNT) return;
     memset(buf, 0, SAVE_SLOT_STRIDE);
     sram_write_slot(i, buf);
 }
 
-void save_from_state(SaveSlot *out, uint8_t slot_id) {
+void save_from_state(SaveSlot *out, uint8_t slot_id) BANKED {
     memset(out, 0, SAVE_SLOT_STRIDE);
     out->slot_id    = slot_id;
     out->language   = (uint8_t)g_settings.language;
@@ -119,7 +121,7 @@ void save_from_state(SaveSlot *out, uint8_t slot_id) {
     out->play_count = 1u;  /* reserved field; not yet surfaced in the slot UI */
 }
 
-void save_to_state(const SaveSlot *in) {
+void save_to_state(const SaveSlot *in) BANKED {
     g_settings.language   = (Language)in->language;
     g_settings.difficulty = in->difficulty;
     game_state.lives      = in->lives;
@@ -130,7 +132,7 @@ void save_to_state(const SaveSlot *in) {
     lang_set(g_settings.language);
 }
 
-void save_autosave(uint8_t i) {
+void save_autosave(uint8_t i) BANKED {
     SaveSlot slot;
     if (i >= SAVE_SLOT_COUNT) return;
     save_from_state(&slot, i);

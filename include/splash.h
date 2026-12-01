@@ -1,6 +1,8 @@
 #ifndef SPLASH_H
 #define SPLASH_H
 
-void splash_sequence(void);
+#include <gb/gb.h>
+
+void splash_sequence(void) BANKED;
 
 #endif /* SPLASH_H */

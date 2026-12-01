@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gbdk/console.h>
 
@@ -177,7 +179,7 @@ static void draw_options(uint8_t cursor) {
     print_clipped(lang_str(STR_OPTIONS_FOOTER_BACK), OPT_ROW_WIDTH);
 }
 
-void options_screen(void) {
+void options_screen(void) BANKED {
     uint8_t cursor = 0u;
     bgm_pause();
     WY_REG = 144u;

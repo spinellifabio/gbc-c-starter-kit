@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <stdio.h>
 #include "game_over.h"
@@ -13,7 +15,7 @@ static const char game_over_messages[][14] = {  // Longest string is 13 chars + 
     "CAUGHT!"        // GAME_OVER_CAUGHT
 };
 
-void show_game_over_screen(GameOverReason reason, uint16_t score) {
+void show_game_over_screen(GameOverReason reason, uint16_t score) BANKED {
     /* Initialize clean scene (disable LCD, hide sprites, clear VRAM, reset palettes) */
     scene_init_clean();
     set_solid_bkg(BKG_COLOR_GAMEOVER);

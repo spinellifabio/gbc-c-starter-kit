@@ -16,6 +16,6 @@ typedef enum {
  * @param score Final score to display
  * @param reason The reason for winning (determines message)
  */
-void show_win_screen(uint16_t score, WinReason reason);
+void show_win_screen(uint16_t score, WinReason reason) BANKED;
 
 #endif // WIN_SCREEN_H

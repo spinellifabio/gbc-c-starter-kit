@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <stdio.h>
 
@@ -5,7 +7,7 @@
 #include "win_screen.h"
 #include "lang.h"
 
-void show_win_screen(uint16_t score, WinReason reason) {
+void show_win_screen(uint16_t score, WinReason reason) BANKED {
     (void)reason;  /* Currently only one win reason, but extensible for future */
 
     /* Initialize clean scene (disable LCD, hide sprites, clear VRAM, reset palettes) */

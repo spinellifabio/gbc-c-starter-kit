@@ -87,7 +87,10 @@ list(APPEND LCC_FLAGS -Wm-yo8)   # 8 ROM banks = 128 KB
 # list(APPEND LCC_FLAGS -Wm-yo64)  # 64 ROM banks = 1 MB
 # list(APPEND LCC_FLAGS -Wm-yo128) # 128 ROM banks = 2 MB
 list(APPEND LCC_FLAGS -Wm-yc)        # GameBoy Color compatible header
-list(APPEND LCC_FLAGS -Wm-yt0x1B)    # makebin: cart type 0x1B = MBC5 + RAM + BATTERY
+list(APPEND LCC_FLAGS -Wl-yt0x1B)    # cart type 0x1B = MBC5 + RAM + BATTERY (linker flag, needed for banking)
+# Autobanking for files with `#pragma bank 255`. Unbanked code (ROM_0) must stay under
+# 16 KB, or banked data overlaps it (romusage fails the build).
+list(APPEND LCC_FLAGS -autobank -Wl-j)
 list(APPEND LCC_FLAGS -Wm-ya1)       # makebin: 1 RAM bank = 8 KB battery-backed SRAM
 list(APPEND LCC_FLAGS -Wl-m)         # lkgb: emit .map file for WRAM budget inspection (T027)
 
@@ -95,6 +98,8 @@ list(APPEND LCC_FLAGS -Wl-m)         # lkgb: emit .map file for WRAM budget insp
 add_custom_command(
   OUTPUT "${ROM_PATH}"
   COMMAND "${LCC}" ${LCC_FLAGS} -o "${ROM_PATH}" ${SRC_FILES} ${RES_SOURCES}
+  # ROM/WRAM budget report; fails the build on area overlap or overflow
+  COMMAND "${GBDK_ROOT}/bin/romusage.exe" "${ROM_DIR}/${PROJECT_NAME}.map" -g -sC -E -R
   DEPENDS ${SRC_FILES} ${RES_SOURCES}
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   COMMENT "Building ${ROM_NAME} with ${LCC}"
@@ -108,9 +113,10 @@ set(TEST_DIR "${CMAKE_BINARY_DIR}/test")
 set(TEST_save_SRCS  src/save.c src/game_state.c src/game_settings.c src/lang.c)
 set(TEST_utils_SRCS src/utils.c)
 set(TEST_world_SRCS src/game_objects.c src/npc.c src/lang.c src/game_state.c)
+set(TEST_bank_SRCS  tests/rom/bank_data.c tests/rom/bank_data2.c)
 file(MAKE_DIRECTORY "${TEST_DIR}")
 set(TEST_ROMS "")
-foreach(t save utils world)
+foreach(t save utils world bank)
   set(srcs "${CMAKE_CURRENT_SOURCE_DIR}/tests/rom/test_${t}.c")
   foreach(f ${TEST_${t}_SRCS})
     list(APPEND srcs "${CMAKE_CURRENT_SOURCE_DIR}/${f}")

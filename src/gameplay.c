@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gb/cgb.h>
 #include <gb/metasprites.h>
@@ -293,7 +295,7 @@ static GameObject* last_obj_interacted = 0;
 static uint8_t prev_joy_a = 0u;  /* tracks A rising edge for NPC interaction */
 static const uint8_t run_frame_lut[RUN_FRAMES_PER_DIR * 2] = {0,0,1,1,2,2,3,3,4,4,5,5};
 
-void gameplay_signal_game_over(void) {
+void gameplay_signal_game_over(void) BANKED {
     game_result = GAME_RESULT_GAME_OVER;
     game_active = 0;
 }
@@ -446,7 +448,7 @@ void draw_player(void) {
 
 
 
-GameplayResult gameplay_screen(void) {
+GameplayResult gameplay_screen(void) BANKED {
     // Initialize game state
     reset_gameplay();
 
@@ -489,6 +491,6 @@ GameplayResult gameplay_screen(void) {
  * @brief Retrieves the reason for the win condition
  * @return WinReason enum value indicating why the player won
  */
-WinReason gameplay_get_win_reason(void) {
+WinReason gameplay_get_win_reason(void) BANKED {
     return game_result_reason;
 }

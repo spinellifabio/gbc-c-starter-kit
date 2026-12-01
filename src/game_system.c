@@ -96,17 +96,37 @@ void game_system_init(void) {
      * 128-147: cutscene_player   (20 tiles, recolored placeholder geometry)
      * 148-167: cutscene_npc      (20 tiles, recolored placeholder geometry)
      */
+    /* Sprite art is banked: switch before each upload (this file stays in bank 0). */
+    SWITCH_ROM(BANK(player_idle));
     set_sprite_data(0u,                     player_idle_TILE_COUNT,    player_idle_tiles);
-    set_sprite_data(player_idle_TILE_COUNT, player_run_TILE_COUNT,     player_run_tiles);
-    set_sprite_data(TREASURE_TILE,          4u,                        treasure_tiles);
-    set_sprite_data(HAZARD_TILE,            4u,                        hazard_tiles);
-    set_sprite_data(CAT_IDLE_TILE,          cat_idle_TILE_COUNT,       cat_idle_tiles);
-    set_sprite_data(CUTSCENE_PLAYER_TILE,   cutscene_player_TILE_COUNT, cutscene_player_tiles);
-    set_sprite_data(CUTSCENE_NPC_TILE,      cutscene_npc_TILE_COUNT,    cutscene_npc_tiles);
-
     if (_cpu == CGB_TYPE) {
         set_sprite_palette(0u, player_idle_PALETTE_COUNT, player_idle_palettes);
+    }
+    SWITCH_ROM(BANK(player_run));
+    set_sprite_data(player_idle_TILE_COUNT, player_run_TILE_COUNT,     player_run_tiles);
+    if (_cpu == CGB_TYPE) {
         set_sprite_palette(player_idle_PALETTE_COUNT, player_run_PALETTE_COUNT, player_run_palettes);
+    }
+    SWITCH_ROM(BANK(treasure_tiles));       /* hazard_tiles lives in the same file */
+    set_sprite_data(TREASURE_TILE,          4u,                        treasure_tiles);
+    set_sprite_data(HAZARD_TILE,            4u,                        hazard_tiles);
+    SWITCH_ROM(BANK(cat_idle));
+    set_sprite_data(CAT_IDLE_TILE,          cat_idle_TILE_COUNT,       cat_idle_tiles);
+    if (_cpu == CGB_TYPE) {
+        palette_set_obj(5u, cat_idle_palettes);
+    }
+    SWITCH_ROM(BANK(cutscene_player));
+    set_sprite_data(CUTSCENE_PLAYER_TILE,   cutscene_player_TILE_COUNT, cutscene_player_tiles);
+    if (_cpu == CGB_TYPE) {
+        palette_set_obj(6u, cutscene_player_palettes);
+    }
+    SWITCH_ROM(BANK(cutscene_npc));
+    set_sprite_data(CUTSCENE_NPC_TILE,      cutscene_npc_TILE_COUNT,    cutscene_npc_tiles);
+    if (_cpu == CGB_TYPE) {
+        palette_set_obj(7u, cutscene_npc_palettes);
+    }
+
+    if (_cpu == CGB_TYPE) {
         /* Slots 3-7: object/actor palettes. Slots 0-2 are taken by the
          * player (player_idle: slot 0; player_run: slots 1-2,
          * PALETTE_COUNT=2) — routed through the tracked allocator
@@ -116,9 +136,6 @@ void game_system_init(void) {
          * given a palette at all. */
         palette_set_obj(3u, treasure_palette);
         palette_set_obj(4u, hazard_palette);
-        palette_set_obj(5u, cat_idle_palettes);
-        palette_set_obj(6u, cutscene_player_palettes);
-        palette_set_obj(7u, cutscene_npc_palettes);
         palette_set_bkg(1u, highlight_bkg_palette);
     }
 

@@ -56,6 +56,13 @@ static void clear_intro_background(void) {
     SCY_REG = 0u;
 }
 
+/* Moves both actors off screen. Sprite data is banked: this file stays in bank 0. */
+static void hide_actors(void) {
+    SWITCH_ROM(BANK(player_idle));
+    move_metasprite_ex(player_idle_metasprites[DIR_FRONT], 0u, 0u, 0u, 0u, 160u);
+    move_metasprite_ex(player_idle_metasprites[DIR_FRONT], 0u, 0u, 4u, 0u, 160u);
+}
+
 void intro_cut_scene(void) {
     flush_input();
     clear_intro_background();
@@ -102,6 +109,7 @@ void intro_cut_scene(void) {
              * own palette (base_prop) so they render as distinct
              * characters, not two identical copies. */
             uint8_t run_idx = (uint8_t)(DIR_RIGHT * RUN_FRAMES_PER_DIR + run_frame);
+            SWITCH_ROM(BANK(player_run));
             move_metasprite_ex(player_run_metasprites[run_idx],
                                player_idle_TILE_COUNT, CUTSCENE_LEAD_PALETTE, 0u,
                                lead_x, LEAD_Y);
@@ -111,9 +119,11 @@ void intro_cut_scene(void) {
             idle_hold = 0u;
         } else {
             /* Idle hold: dedicated cutscene_player/cutscene_npc art + palette. */
+            SWITCH_ROM(BANK(cutscene_player));
             move_metasprite_ex(cutscene_player_metasprites[DIR_FRONT],
                                CUTSCENE_PLAYER_TILE, CUTSCENE_LEAD_PALETTE, 0u,
                                lead_x, LEAD_Y);
+            SWITCH_ROM(BANK(cutscene_npc));
             move_metasprite_ex(cutscene_npc_metasprites[DIR_FRONT],
                                CUTSCENE_NPC_TILE, CUTSCENE_BUDDY_PALETTE, 4u,
                                buddy_x, BUDDY_Y);
@@ -129,22 +139,12 @@ void intro_cut_scene(void) {
     if (!hurry) {
         play_dialogue_sequence();
     } else {
-        move_metasprite_ex(player_idle_metasprites[DIR_FRONT],
-                           0u, 0u, 0u,
-                           0u, 160u);
-        move_metasprite_ex(player_idle_metasprites[DIR_FRONT],
-                           0u, 0u, 4u,
-                           0u, 160u);
+        hide_actors();
         const char *hurry_text = lang_str(STR_INTRO_HURRY);
         dialogue_show_text(hurry_text);
     }
 
-    move_metasprite_ex(player_idle_metasprites[DIR_FRONT],
-                       0u, 0u, 0u,
-                       0u, 160u);
-    move_metasprite_ex(player_idle_metasprites[DIR_FRONT],
-                       0u, 0u, 4u,
-                       0u, 160u);
+    hide_actors();
 
     flush_input();
     cls();

@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gbdk/console.h>
 
@@ -64,7 +66,7 @@ static void render_rows(int16_t top_row) {
     }
 }
 
-void credits_scene(void) {
+void credits_scene(void) BANKED {
     int16_t top_row = -(int16_t)SCREEN_HEIGHT_TILES;
     uint8_t frame_counter = 0u;
     uint8_t done = 0u;

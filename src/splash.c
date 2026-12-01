@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gb/metasprites.h>
 #include <gbdk/console.h>
@@ -32,7 +34,7 @@ static void show_splash(LangStringId id_text, uint16_t duration_frames) {
     clear_attr_map();
 }
 
-void splash_sequence(void) {
+void splash_sequence(void) BANKED {
     show_splash(STR_SPLASH_STUDIO, 120u);
     show_splash(STR_SPLASH_PRESENTS, 120u);
 }

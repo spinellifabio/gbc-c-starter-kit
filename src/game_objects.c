@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include "audio.h"
 #include "game_objects.h"
 #include "game_state.h"
@@ -10,6 +12,7 @@
  * set_sprite_data(TREASURE_TILE, 4u, treasure_tiles) reads count*16 bytes;
  * the previous 8-bytes-per-tile array under-supplied data and the upload
  * over-read into adjacent ROM, corrupting the rendered sprite. */
+BANKREF(treasure_tiles)
 const uint8_t treasure_tiles[64] = {
     /* tile 0: empty */
     0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
@@ -47,7 +50,7 @@ const uint8_t hazard_tiles[64] = {
 static GameObject objects[MAX_OBJECTS];
 
 // Initialize game objects — always resets so each game run starts fresh
-void init_game_objects(void) {
+void init_game_objects(void) BANKED {
     memset(objects, 0, sizeof(objects));
 
     // Add treasure chest
@@ -74,12 +77,12 @@ void init_game_objects(void) {
 }
 
 // Update game objects
-void update_game_objects(void) {
+void update_game_objects(void) BANKED {
     // For now, no updates needed
 }
 
 // Draw game objects
-void draw_game_objects(uint16_t cam_x, uint16_t cam_y) {
+void draw_game_objects(uint16_t cam_x, uint16_t cam_y) BANKED {
     for (uint8_t i = 0; i < MAX_OBJECTS; i++) {
         if (objects[i].active) {
             // Compute screen position relative to camera; hide if off-screen
@@ -116,7 +119,7 @@ void draw_game_objects(uint16_t cam_x, uint16_t cam_y) {
 }
 
 // Check collision with game objects
-GameObject* check_object_collision(uint8_t x, uint8_t y, uint8_t width, uint8_t height) {
+GameObject* check_object_collision(uint8_t x, uint8_t y, uint8_t width, uint8_t height) BANKED {
     for (uint8_t i = 0; i < MAX_OBJECTS; i++) {
         if (objects[i].active) {
             if (x + width > objects[i].x &&
@@ -131,7 +134,7 @@ GameObject* check_object_collision(uint8_t x, uint8_t y, uint8_t width, uint8_t 
 }
 
 // Handle losing a life
-uint8_t game_lose_life(void) {
+uint8_t game_lose_life(void) BANKED {
     if (game_state.lives > 0) {
         game_state.lives--;
         sfx_play(SFX_ERROR);
@@ -143,7 +146,7 @@ uint8_t game_lose_life(void) {
 }
 
 // Handle object interaction
-void handle_object_interaction(GameObject* obj) {
+void handle_object_interaction(GameObject* obj) BANKED {
     if (!obj || !obj->active) return;
 
     switch (obj->type) {

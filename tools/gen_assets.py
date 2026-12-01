@@ -52,7 +52,7 @@ def main():
         w, h = png_size(src)
         if w % fw or h % fh:
             sys.exit(f"{name}: {w}x{h} png is not a multiple of frame {fw}x{fh}")
-        flags = ["-sw", fw, "-sh", fh, "-spr8x16"]
+        flags = ["-sw", fw, "-sh", fh, "-spr8x16", "-b", 255]  # autobanked
         if "pivot" in s:
             flags += ["-px", s["pivot"][0], "-py", s["pivot"][1]]
         if "hitbox" in s:

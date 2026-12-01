@@ -18,6 +18,6 @@ typedef enum {
  * @param reason The reason for game over (determines message)
  * @param score Final score to display
  */
-void show_game_over_screen(GameOverReason reason, uint16_t score);
+void show_game_over_screen(GameOverReason reason, uint16_t score) BANKED;
 
 #endif // GAME_OVER_H

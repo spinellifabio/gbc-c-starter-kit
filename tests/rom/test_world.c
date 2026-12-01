@@ -10,7 +10,7 @@
 /* Link seams: keep audio/dialogue/gameplay out of this ROM. */
 static uint8_t game_over_calls;
 void sfx_play(SfxId id) { (void)id; }
-void gameplay_signal_game_over(void) { game_over_calls++; }
+void gameplay_signal_game_over(void) BANKED { game_over_calls++; }
 void dialogue_show_text(const char *text) { (void)text; }
 uint8_t dialogue_show_yes_no(const char *question) { (void)question; return DIALOGUE_RESULT_NO; }
 

@@ -66,5 +66,13 @@ class World(RomCase):
     )
 
 
+class Bank(RomCase):
+    rom = "test_bank"
+    checks = (
+        "tables in different banks", "table a readable", "table b readable",
+        "banked call a", "banked call b",
+    )
+
+
 if __name__ == "__main__":
     unittest.main()

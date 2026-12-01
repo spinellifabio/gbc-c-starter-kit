@@ -4,6 +4,8 @@
 // distinct from both the gameplay player and the cutscene buddy NPC.
 // Full bespoke pixel art remains a follow-up.
 
+#pragma bank 255
+
 #include <stdint.h>
 #include <gbdk/platform.h>
 #include <gbdk/metasprites.h>

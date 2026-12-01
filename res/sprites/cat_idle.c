@@ -4,6 +4,8 @@
 // different character rather than the player. Full bespoke pixel art
 // remains a follow-up.
 
+#pragma bank 255
+
 #include <stdint.h>
 #include <gbdk/platform.h>
 #include <gbdk/metasprites.h>

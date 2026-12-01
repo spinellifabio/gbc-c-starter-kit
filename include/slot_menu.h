@@ -19,6 +19,6 @@ typedef struct {
  * @brief Pre-game slot selection screen. Blocks until the player picks an
  *        action (NEW / CONTINUE) or backs out (CANCEL).
  */
-SlotChoice slot_menu(void);
+SlotChoice slot_menu(void) BANKED;
 
 #endif /* SLOT_MENU_H */

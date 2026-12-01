@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gbdk/console.h>
 
@@ -24,7 +26,7 @@ static void draw_blink_line(uint8_t x, uint8_t y, LangStringId id, uint8_t visib
     }
 }
 
-void title_screen(void) {
+void title_screen(void) BANKED {
     uint8_t frame_counter = 0u;
     uint8_t visible = 1u;
     WY_REG = 144u;

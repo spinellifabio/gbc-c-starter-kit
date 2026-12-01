@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gbdk/console.h>
 
@@ -204,7 +206,7 @@ static uint8_t handle_valid_slot(uint8_t i) {
     }
 }
 
-SlotChoice slot_menu(void) {
+SlotChoice slot_menu(void) BANKED {
     SlotChoice choice;
     uint8_t cursor = 0u;
 
