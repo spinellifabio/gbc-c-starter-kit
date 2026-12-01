@@ -42,6 +42,10 @@ Hardware limits, budgets, banking and design notes: `.claude/skills/gbc-dev/`.
 
 VRAM sprites: 0–19 Alex idle, 20–99 Alex run, 100–103 treasure, 104–107 hazard.
 
+Boot splashes: `splash_sequence()` in `src/splash.c`, one line per splash, one autobanked file each.
+Add one: `src/splash_xxx.c` + `CMakeLists.txt` + prototype in `include/splash.h` + call (contract in
+that header). Remove: the reverse. Their art uses tiles 168–255 (shared BG/sprite VRAM, boot only).
+
 CGB detected at runtime: `_cpu == CGB_TYPE`. DMG skips palettes gracefully.
 
 ## Examples

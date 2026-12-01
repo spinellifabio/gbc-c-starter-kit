@@ -81,4 +81,10 @@ void print_centered(const char *text, uint8_t row);
  */
 void bg_row_highlight(uint8_t row, uint8_t x, uint8_t width, uint8_t palette_idx);
 
+/* VRAM uploads from autobanked art: they live in bank 0, switch to `bank`
+ * (BANK(sym)) and restore it, so banked code can call them. */
+void load_banked_bkg(uint8_t bank, uint8_t first_tile, uint8_t count, const uint8_t *tiles);
+void load_banked_sprite(uint8_t bank, uint8_t first_tile, uint8_t count, const uint8_t *tiles);
+void set_banked_map(uint8_t bank, uint8_t x, uint8_t y, uint8_t w, uint8_t h, const uint8_t *map);
+
 #endif // UTILS_H

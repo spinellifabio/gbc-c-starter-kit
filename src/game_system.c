@@ -50,9 +50,50 @@ static const palette_color_t highlight_bkg_palette[4] = {
     RGB8(255,215, 80), RGB8(200,150, 40), RGB8( 90, 60, 10), RGB8(255,255,255)
 };
 
+/* Raster wobble state (4 B WRAM). */
+static volatile uint8_t wobble_on;
+static uint8_t wobble_top;
+static uint8_t wobble_bottom;
+static uint8_t wobble_phase;
+
+/* One period of a +/-3 px sine, as SCX values. */
+static const uint8_t wobble_lut[16] = {
+    0u, 1u, 2u, 3u, 3u, 3u, 2u, 1u,
+    0u, 255u, 254u, 253u, 253u, 253u, 254u, 255u
+};
+
+/* Per-scanline work. See examples/hblank_copy for the ISR setup. */
 static void LCD_ISR(void) {
-    /* Stub: add per-scanline work here (palette swaps, VRAM copy, wobble, etc.)
-     * See examples/hblank_copy for a full usage example. */
+    if (wobble_on) {
+        /* HBlank of line LY: the write takes effect on the next line. */
+        uint8_t line = (uint8_t)(LY_REG + 1u);
+        SCX_REG = (line >= wobble_top && line <= wobble_bottom)
+                      ? wobble_lut[(uint8_t)(line + wobble_phase) & 15u]
+                      : 0u;
+    }
+}
+
+void lcd_wobble_start(uint8_t top, uint8_t bottom) {
+    CRITICAL {
+        wobble_top = top;
+        wobble_bottom = bottom;
+        wobble_phase = 0u;
+        wobble_on = 1u;
+        STAT_REG |= STATF_MODE00;
+    }
+}
+
+void lcd_wobble_tick(void) {
+    wobble_phase++;
+}
+
+void lcd_wobble_stop(void) {
+    if (!wobble_on) return;
+    CRITICAL {
+        STAT_REG &= (uint8_t)~STATF_MODE00;
+        wobble_on = 0u;
+        SCX_REG = 0u;
+    }
 }
 
 void game_system_init(void) {

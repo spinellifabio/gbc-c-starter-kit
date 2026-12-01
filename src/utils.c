@@ -83,6 +83,27 @@ void print_centered(const char *text, uint8_t row) {
     }
 }
 
+void load_banked_bkg(uint8_t bank, uint8_t first_tile, uint8_t count, const uint8_t *tiles) {
+    uint8_t previous = CURRENT_BANK;
+    SWITCH_ROM(bank);
+    set_bkg_data(first_tile, count, tiles);
+    SWITCH_ROM(previous);
+}
+
+void load_banked_sprite(uint8_t bank, uint8_t first_tile, uint8_t count, const uint8_t *tiles) {
+    uint8_t previous = CURRENT_BANK;
+    SWITCH_ROM(bank);
+    set_sprite_data(first_tile, count, tiles);
+    SWITCH_ROM(previous);
+}
+
+void set_banked_map(uint8_t bank, uint8_t x, uint8_t y, uint8_t w, uint8_t h, const uint8_t *map) {
+    uint8_t previous = CURRENT_BANK;
+    SWITCH_ROM(bank);
+    set_bkg_tiles(x, y, w, h, map);
+    SWITCH_ROM(previous);
+}
+
 /**
  * @brief Initializes a clean scene by disabling LCD, clearing OAM, clearing VRAM,
  * resetting display layers, and restoring default palettes.

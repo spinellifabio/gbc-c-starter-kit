@@ -11,12 +11,29 @@
       "frame": [16, 32],
       "pivot": [8, 32],
       "hitbox": [16, 32]
+    },
+    "splash_particles": {
+      "src": "splash/splash_particles.png",
+      "frame": [8, 16],
+      "flags": ["-noflip", "-keep_palette_order"]
     }
   },
   "tilesets": {
     "tileset": {
       "src": "tileset/tileset_temp.png",
       "flags": ["-map", "-use_map_attributes", "-noflip"]
+    },
+    "splash_freeze_logo": {
+      "src": "splash/splash_freeze_logo.png",
+      "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "168", "-b", "255"]
+    },
+    "splash_cappuccom_logo": {
+      "src": "splash/splash_cappuccom_logo.png",
+      "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "168", "-b", "255"]
+    },
+    "splash_cappuccom_cup": {
+      "src": "splash/splash_cappuccom_cup.png",
+      "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "200", "-b", "255"]
     }
   }
 }
