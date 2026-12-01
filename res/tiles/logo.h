@@ -3,12 +3,12 @@
 
 #include <stdint.h>
 #include <gbdk/platform.h>
+#include "vram_layout.h"
 
 /* Title screen logo/banner — a decorative double-rule with tapered end caps,
- * framing the game name. BG tile range 96-103 (8 of the 32 free tiles
- * between the font, 0-95, and the world tileset, 128-131). Placed via an
+ * framing the game name. BG slot VRAM_BG_LOGO (vram_layout.h), placed via an
  * explicit tile-index map (never a raw char*) per contracts/text_rendering.md. */
-#define LOGO_TILE_BASE       96u
+#define LOGO_TILE_BASE       VRAM_BG_LOGO
 #define LOGO_TILE_COUNT      2u
 #define LOGO_BANNER_WIDTH    8u
 

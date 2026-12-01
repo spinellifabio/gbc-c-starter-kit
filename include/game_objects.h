@@ -1,6 +1,7 @@
 #ifndef GAME_OBJECTS_H
 #define GAME_OBJECTS_H
 
+#include "vram_layout.h" /* *_TILE sprite indices */
 #include <gb/gb.h>
 #include <stdint.h>
 
@@ -32,16 +33,11 @@ typedef struct {
  * 128..147 : cutscene_player   (20 tiles, placeholder)
  * 148..167 : cutscene_npc      (20 tiles, placeholder)
  */
-#define TREASURE_TILE        100u
 extern const uint8_t treasure_tiles[];
 BANKREF_EXTERN(treasure_tiles)
 
-#define HAZARD_TILE          104u
 extern const uint8_t hazard_tiles[];
 
-#define CAT_IDLE_TILE        108u
-#define CUTSCENE_PLAYER_TILE 128u
-#define CUTSCENE_NPC_TILE    148u
 
 // Initialize game objects
 void init_game_objects(void) BANKED;

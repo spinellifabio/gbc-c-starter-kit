@@ -33,7 +33,8 @@ Screen flow: splash → intro → title → [options] → gameplay → game over
 | `src/dialogue.c` | Sliding dialogue box, typewriter effect |
 | `src/input.c` | `get_pressed()` + `flush_input()` |
 | `src/utils.c` | `fade_to_black()`, `clear_screen()`, `print_centered()`, `int_to_str()` |
-| `include/world_defs.h` | `MAP_WIDTH`, `TILE_SIZE`, `FONT_OFFSET` |
+| `include/world_defs.h` | `MAP_WIDTH`, `TILE_SIZE` |
+| `include/vram_layout.h` | VRAM tile map (BG and sprite indices) |
 
 `sprite.c` / `background.c` are built and used (`game_system.c`, `effects.c`).
 

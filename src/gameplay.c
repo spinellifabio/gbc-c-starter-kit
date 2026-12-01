@@ -11,6 +11,7 @@
 #include "gameplay.h"
 #include "tileset.h"
 #include "world_defs.h"
+#include "vram_layout.h"
 #include "game_objects.h"
 #include "game_state.h"
 #include "dialogue.h"
@@ -93,10 +94,10 @@ static void ensure_tile_quads(void) {
         uint8_t top_row = base_x;
         uint8_t bottom_row = (uint8_t)(base_x + tileset_MAP_ATTRIBUTES_WIDTH);
 
-        tile_quads[logic][0] = (uint8_t)(FONT_OFFSET + tileset_map[top_row]);
-        tile_quads[logic][1] = (uint8_t)(FONT_OFFSET + tileset_map[top_row + 1u]);
-        tile_quads[logic][2] = (uint8_t)(FONT_OFFSET + tileset_map[bottom_row]);
-        tile_quads[logic][3] = (uint8_t)(FONT_OFFSET + tileset_map[bottom_row + 1u]);
+        tile_quads[logic][0] = (uint8_t)(VRAM_BG_WORLD + tileset_map[top_row]);
+        tile_quads[logic][1] = (uint8_t)(VRAM_BG_WORLD + tileset_map[top_row + 1u]);
+        tile_quads[logic][2] = (uint8_t)(VRAM_BG_WORLD + tileset_map[bottom_row]);
+        tile_quads[logic][3] = (uint8_t)(VRAM_BG_WORLD + tileset_map[bottom_row + 1u]);
 
         attr_quads[logic][0] = tileset_map_attributes[top_row];
         attr_quads[logic][1] = tileset_map_attributes[top_row + 1u];

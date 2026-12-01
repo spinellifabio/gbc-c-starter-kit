@@ -23,7 +23,7 @@ Sources: [Pan Docs](https://gbdev.io/pandocs/), headers and examples in `$GBDK_R
 - Frame target 60 FPS. CPU first, then RAM/ROM.
 - Cartridge: MBC5 + RAM + battery, 8 ROM banks (128 KB), 8 KB SRAM (3 save slots,
   `include/save.h`; test results at offset 0x100).
-- Sprite mode 8x16. Sprite tile layout and palette slots: comments and code in
+- Sprite mode 8x16. Tile layout: `include/vram_layout.h`. Palette slots: comments and code in
   `src/game_system.c`, defines in `include/game_objects.h` (source of truth).
 - ROM/WRAM use: printed by every relink (`romusage`). `WRAM_LO` shows static data
   only, not stack.

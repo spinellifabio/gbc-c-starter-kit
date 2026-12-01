@@ -25,6 +25,14 @@
 #include "effects.h"
 #include "utils.h"
 #include "logo.h"
+#include "vram_layout.h"
+
+#if VRAM_BG_LOGO + LOGO_TILE_COUNT > VRAM_BG_WORLD
+#error "title logo overflows into the world tileset"
+#endif
+#if VRAM_BG_WORLD + tileset_TILE_COUNT > VRAM_SHARED_FIRST
+#error "world tileset reaches the shared BG/sprite VRAM"
+#endif
 
 /* Object OBJ palettes — slots 2/3 (data-model.md E4). Distinct from the
  * player's slots 0/1 so treasure/hazard no longer alias the player's colors. */
@@ -66,36 +74,15 @@ void game_system_init(void) {
     text_set_font_base(((pmfont_handle)ibm_font)->first_tile);
     font_set(ibm_font);
 
-    /* map_buffer on the stack — only needed during init, saves 12 bytes WRAM */
-    uint8_t map_buffer[sizeof(tileset_map)];
-    for (uint16_t i = 0u; i < sizeof(tileset_map); i++) {
-        map_buffer[i] = (uint8_t)(tileset_map[i] + FONT_OFFSET);
-    }
+    /* World tileset: tiles and palettes only, gameplay draws its own map. */
+    set_bkg_data(VRAM_BG_WORLD, tileset_TILE_COUNT, tileset_tiles);
 
-    set_bkg_data(FONT_OFFSET, tileset_TILE_COUNT, tileset_tiles);
-
-    /* Title logo/banner — free BG tile range 96-103, disjoint from the font
-     * (0-95) and the world tileset (128-131). Grayscale-safe pattern; no
-     * palette dependency. */
     set_bkg_data(LOGO_TILE_BASE, LOGO_TILE_COUNT, logo_tiles);
 
     if (_cpu == CGB_TYPE) {
         set_bkg_palette(0u, tileset_PALETTE_COUNT, tileset_palettes);
-        set_bkg_tiles(0u, 0u, tileset_MAP_ATTRIBUTES_WIDTH, tileset_MAP_ATTRIBUTES_HEIGHT, map_buffer);
-        set_bkg_attributes(0u, 0u, tileset_MAP_ATTRIBUTES_WIDTH, tileset_MAP_ATTRIBUTES_HEIGHT, tileset_map_attributes);
-    } else {
-        set_bkg_tiles(0u, 0u, tileset_MAP_ATTRIBUTES_WIDTH, tileset_MAP_ATTRIBUTES_HEIGHT, map_buffer);
     }
 
-    /* Sprite VRAM layout:
-     *   0- 19: player_idle       (20 tiles)
-     *  20- 99: player_run        (80 tiles)
-     * 100-103: obj_treasure       (4 tiles)
-     * 104-107: obj_hazard         (4 tiles)
-     * 108-127: cat_idle          (20 tiles, recolored placeholder geometry)
-     * 128-147: cutscene_player   (20 tiles, recolored placeholder geometry)
-     * 148-167: cutscene_npc      (20 tiles, recolored placeholder geometry)
-     */
     /* Sprite art is banked: switch before each upload (this file stays in bank 0). */
     SWITCH_ROM(BANK(player_idle));
     set_sprite_data(0u,                     player_idle_TILE_COUNT,    player_idle_tiles);
