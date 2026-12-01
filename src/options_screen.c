@@ -100,7 +100,7 @@ static void draw_option_line(uint8_t i, uint8_t cursor) {
      * leaves a stale tail from a longer previous one. */
     fill_bkg_rect(OPT_ROW_X, row, OPT_ROW_WIDTH, 1u, text_char_tile(' '));
     gotoxy(OPT_ROW_X, row);
-    printf("%c", (i == cursor) ? '>' : ' ');
+    printf("%c", (char)((i == cursor) ? '>' : ' '));
 
     char value[10];
     switch (i) {

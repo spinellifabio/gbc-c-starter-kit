@@ -63,7 +63,6 @@ typedef enum {
 
     /* Save / Slot menu */
     STR_SLOT_TITLE,             /* "SLOT SELECT" / "SELEZIONA SLOT" */
-    STR_SLOT_LABEL,             /* "SLOT" / "SLOT" */
     STR_SLOT_EMPTY,             /* "EMPTY" / "VUOTO" */
     STR_SLOT_CORRUPTED,         /* "CORRUPTED" / "CORROTTO" */
     STR_SLOT_NEW,               /* "NEW GAME" / "NUOVA PARTITA" */

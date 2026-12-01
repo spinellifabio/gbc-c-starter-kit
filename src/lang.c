@@ -50,7 +50,6 @@ static const char* const STRINGS_EN[STR__COUNT] = {
     /* STR_NPC_CAT_MEOW         */ "Meow!",
 
     /* STR_SLOT_TITLE           */ "SLOT SELECT",
-    /* STR_SLOT_LABEL           */ "SLOT",
     /* STR_SLOT_EMPTY           */ "EMPTY",
     /* STR_SLOT_CORRUPTED       */ "CORRUPTED",
     /* STR_SLOT_NEW             */ "NEW GAME",
@@ -105,7 +104,6 @@ static const char* const STRINGS_IT[STR__COUNT] = {
     /* STR_NPC_CAT_MEOW         */ "Miao!",
 
     /* STR_SLOT_TITLE           */ "SELEZIONA SLOT",
-    /* STR_SLOT_LABEL           */ "SLOT",
     /* STR_SLOT_EMPTY           */ "VUOTO",
     /* STR_SLOT_CORRUPTED       */ "CORROTTO",
     /* STR_SLOT_NEW             */ "NUOVA PARTITA",
