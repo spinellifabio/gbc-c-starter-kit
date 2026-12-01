@@ -120,7 +120,7 @@ By default the prototype runs through splash, intro, title, and the pre-game slo
 ### Tests and asset pipeline
 
 - Unit-style checks for the asset pipeline and `tools/gen_assets.py`: `python -m unittest discover -s tests`
-- Headless ROM checks (`save`, `utils`, `world`), run in bgbw64 via `tests/test_rom.py`: `cmake --build build --target test_rom`, then the same unittest command
+- Headless ROM checks (`save`, `utils`, `world`, `bank`), run in bgbw64 via `tests/test_rom.py`: `cmake --build build --target test_rom`, then the same unittest command
 - Regenerate `res/` from `assets/assets.json` (requires gbdk-2020 `png2asset`): `cmake --build build --target assets`
 
 ### Prototype controls
@@ -253,6 +253,50 @@ It is designed for developers who want to:
 This template is meant to reduce setup time, allowing developers to focus on **creating games** rather than configuring the build environment.
 
 See the **[Roadmap](docs/Roadmap.md)** for planned features and updates.
+
+## Agent skills evaluated
+
+Skills from [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)
+(Apache-2.0) were evaluated for this kit. **None is installed**: none targets Game Boy, GBDK or 8-bit hardware.
+Project guidance lives in [`.claude/skills/gbc-dev`](.claude/skills/gbc-dev/SKILL.md) and
+[`.claude/skills/gbc-assets`](.claude/skills/gbc-assets/SKILL.md).
+
+| Skill | Outcome for this project |
+|-------|--------------------------|
+| [platformer](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/genres/platformer) | Condensed into `gbc-dev` design notes |
+| [rpg](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/genres/rpg) | Condensed into `gbc-dev` design notes |
+| [game-feel](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/game-feel) | Condensed into `gbc-dev` design notes |
+| [level-design](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/level-design) | Condensed into `gbc-dev` design notes |
+| [performance-optimization](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/performance-optimization) | Replaced by `gbc-dev` hardware notes and the `romusage` report |
+| [create-game-assets](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/create-game-assets) | Covered by `gbc-assets` and `tools/gen_assets.py` |
+| [save-systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/save-systems) | Covered by `src/save.c` |
+| [audio-design](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/audio-design) | Covered by `src/bgm.c` and `src/audio.c` |
+| [input-systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/input-systems) | Covered by `src/input.c` |
+| [game-ui-ux](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/game-ui-ux) | Covered by the existing screens, `dialogue.c` and `utils.c` |
+| [game-docs](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/workflows/game-docs) | Covered by this README, the Roadmap and `specs/` |
+| [prototype-fast](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/workflows/prototype-fast) | Covered by Spec Kit and `examples/` |
+| [camera-systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/camera-systems) | Deferred (basic scrolling in `gameplay.c`) |
+| [game-ai](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/game-ai) | Deferred (simple NPC behaviour in `npc.c`) |
+| [physics-tuning](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/physics-tuning) | Deferred (tile collision in `gameplay.c`) |
+| [dialogue-systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/dialogue-systems) | Deferred (basic dialogue box in `dialogue.c`) |
+| [procedural-gen](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/procedural-gen) | Deferred |
+| [puzzle](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/genres/puzzle) | Deferred |
+| [roguelike](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/genres/roguelike) | Deferred |
+| [card-game](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/genres/card-game) | Deferred |
+| [visual-novel](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/genres/visual-novel) | Deferred |
+| [tower-defense](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/genres/tower-defense) | Deferred |
+
+### Ideas not implemented
+
+To pick up with the first game that needs them:
+
+- Genre guidance for puzzle, roguelike, card game, visual novel, tower defense and dialogue-heavy games
+- Procedural level generation
+- Camera and tilemap streaming for maps larger than the 32x32 hardware background
+- Platformer physics (gravity, jumping)
+- Further automated checks beyond ROM banks and sprite VRAM, such as the 10-sprites-per-scanline limit
+- [hUGEDriver](https://github.com/SuperDisk/hUGEDriver) / [hUGETracker](https://github.com/SuperDisk/hUGETracker)
+  for tracker-based music (the kit keeps its own sequencer for now)
 
 ## Keywords
 

@@ -35,7 +35,9 @@ Screen flow: splash → intro → title → [options] → gameplay → game over
 | `src/utils.c` | `fade_to_black()`, `clear_screen()`, `print_centered()`, `int_to_str()` |
 | `include/world_defs.h` | `MAP_WIDTH`, `TILE_SIZE`, `FONT_OFFSET` |
 
-`sprite.c` / `background.c` are excluded from the build (dead code, saves ~400 B WRAM).
+`sprite.c` / `background.c` are built and used (`game_system.c`, `effects.c`).
+
+Hardware limits, budgets, banking and design notes: `.claude/skills/gbc-dev/`.
 
 VRAM sprites: 0–19 Alex idle, 20–99 Alex run, 100–103 treasure, 104–107 hazard.
 
@@ -58,7 +60,8 @@ edit it to fit the game.
 - `uint8_t`/`uint16_t` preferred; explicit narrowing casts: `(uint8_t)(x + y)`.
 - Hardware registers use unsigned literals: `0u`, `0xFFu`.
 - 4-space indent, brace on same line, `static` all private symbols, ROM data `const`.
-- Do not use multi-module `#pragma bank N`: it corrupts the ROM in GBDK. Single-module banks only.
+- Banked files use `#pragma bank 255` (autobank) and `BANKED` public functions. Banked code never
+  reads another bank's data; bank 0 stays under 16 KB (see `gbc-dev` `references/hardware.md`).
 
 ### Naming
 | Kind | Convention | Example |

@@ -52,7 +52,9 @@ Frames are indexed into `<name>_metasprites[]` (from `res/sprites/<name>.h`).
   (= budget total before adding) by hand: `*_TILE` define in `include/game_objects.h`,
   `set_sprite_data(...)` + layout comment in `src/game_system.c`, palette slot in the CGB block.
   Palettes: 8 total, slots 0-2 already used (player_idle, player_run) - check the comment there.
-- Banking: never use multi-module `#pragma bank N` (corrupts ROM). Keep assets in the fixed bank.
+- Banking: sprite art is autobanked (`gen_assets.py` passes `-b 255`). Upload or read it only from
+  bank 0 code after `SWITCH_ROM(BANK(<name>))`. Tilesets and logo stay unbanked (banked code reads
+  them). Details: `gbc-dev` `references/hardware.md`.
 - New `.c` under `res/<dir>/` is picked up by CMake glob (`res/*/*.c`); re-run configure for new files.
 - Code style: see `CONTRIBUTING.md` (C99, `uint8_t`, `static` privates, `g_` globals).
 
