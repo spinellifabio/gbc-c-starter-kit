@@ -7,8 +7,7 @@
 #include "player_idle.h"
 #include "player_run.h"
 #include "cat_idle.h"
-#include "cutscene_player.h"
-#include "cutscene_npc.h"
+#include "woman.h"
 #include "dialogue.h"
 #include "audio.h"
 #include "bgm.h"
@@ -32,6 +31,18 @@
 #endif
 #if VRAM_BG_WORLD + tileset_TILE_COUNT > VRAM_SHARED_FIRST
 #error "world tileset reaches the shared BG/sprite VRAM"
+#endif
+#if CAT_IDLE_TILE + cat_idle_TILE_COUNT > VRAM_SHARED_FIRST
+#error "cat_idle overflows into the shared block"
+#endif
+#if cat_idle_TILE_COUNT != 8
+#error "npc.c draws the cat as two 4-tile frames (tile base and base+4)"
+#endif
+#if WOMAN_TILE + woman_TILE_COUNT > VRAM_SPR_DYNAMIC
+#error "woman overflows into the boot scratch range"
+#endif
+#if woman_PALETTE_COUNT != 2
+#error "woman palettes live in OBJ slots 6-7"
 #endif
 
 /* Object OBJ palettes — slots 2/3 (data-model.md E4). Distinct from the
@@ -143,15 +154,11 @@ void game_system_init(void) {
     if (_cpu == CGB_TYPE) {
         palette_set_obj(5u, cat_idle_palettes);
     }
-    SWITCH_ROM(BANK(cutscene_player));
-    set_sprite_data(CUTSCENE_PLAYER_TILE,   cutscene_player_TILE_COUNT, cutscene_player_tiles);
+    SWITCH_ROM(BANK(woman));
+    set_sprite_data(WOMAN_TILE,             woman_TILE_COUNT,           woman_tiles);
     if (_cpu == CGB_TYPE) {
-        palette_set_obj(6u, cutscene_player_palettes);
-    }
-    SWITCH_ROM(BANK(cutscene_npc));
-    set_sprite_data(CUTSCENE_NPC_TILE,      cutscene_npc_TILE_COUNT,    cutscene_npc_tiles);
-    if (_cpu == CGB_TYPE) {
-        palette_set_obj(7u, cutscene_npc_palettes);
+        palette_set_obj(6u, &woman_palettes[0]);   /* head: hair, skin  */
+        palette_set_obj(7u, &woman_palettes[4]);   /* body: shirt, skin */
     }
 
     if (_cpu == CGB_TYPE) {

@@ -29,9 +29,8 @@ typedef struct {
  *  20.. 99 : player_run        (80 tiles)
  * 100..103 : obj_treasure       (4 tiles)
  * 104..107 : obj_hazard         (4 tiles)
- * 108..127 : cat_idle          (20 tiles, placeholder)
- * 128..147 : cutscene_player   (20 tiles, placeholder)
- * 148..167 : cutscene_npc      (20 tiles, placeholder)
+ * 108..115 : cat_idle           (8 tiles)
+ * 128..165 : woman              (38 tiles)
  */
 extern const uint8_t treasure_tiles[];
 BANKREF_EXTERN(treasure_tiles)

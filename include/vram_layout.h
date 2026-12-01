@@ -23,13 +23,13 @@
 #define VRAM_SPR_PLAYER            0u   /*   0- 99: idle (20) + run (80)    */
 #define TREASURE_TILE            100u   /* 100-103                          */
 #define HAZARD_TILE              104u   /* 104-107                          */
-#define CAT_IDLE_TILE            108u   /* 108-127                          */
-#define CUTSCENE_PLAYER_TILE     128u   /* 128-147 (shared block)           */
-#define CUTSCENE_NPC_TILE        148u   /* 148-167 (shared block)           */
+#define CAT_IDLE_TILE            108u   /* 108-115 (2 frames x 4)           */
+#define WOMAN_TILE               128u   /* 128-167, 40 max (shared block)   */
 #define VRAM_SPR_DYNAMIC         168u   /* 168-255: sprite.c allocator      */
 
-/* ── Boot splash scratch (same range, boot only) ──────────── */
-/* -tile_origin values in assets/assets.json must stay inside this range. */
+/* ── Boot scratch (same range, boot only) ─────────────────── */
+/* Splashes, then the intro background, reuse 168-255 before any other scene.
+ * -tile_origin values in assets/assets.json must stay inside this range. */
 #define SPLASH_TILE_FIRST        168u
 #define SPLASH_SPRITE_TILE       250u   /* 250-255: particles               */
 

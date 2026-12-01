@@ -46,7 +46,7 @@ Frames are indexed into `<name>_metasprites[]` (from `res/sprites/<name>.h`).
 ## Constraints (do not break)
 
 - Sprites: 8x16 OAM mode, <= 4 CGB palettes per sprite, 256 sprite tiles total in VRAM.
-  The budget also counts legacy sprites (`cat_idle`, `cutscene_*`) and the `*_tiles[N]` arrays
+  The budget also counts legacy hand-managed sprites and the `*_tiles[N]` arrays
   in `src/game_objects.c` (treasure/hazard).
 - All tile indices live in `include/vram_layout.h`; BG art stays below tile 128 (shared with sprites).
 - The generator does NOT place tiles in VRAM. After adding a sprite, give it the next free slot
