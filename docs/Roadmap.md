@@ -188,6 +188,22 @@ These objectives are **additional**, useful as extra value for future games.
   - [ ] Encode results in modulated audio
   - [ ] External platform able to read score, progress, achievements
   - [ ] Minimum: success/failure, score, player name
+  - [ ] **Simple alternative: NFC sticker + manual entry (honor system)**
+    - No link between console and web: the cartridge/case carries an NFC sticker (e.g. NTAG213) holding a static, parametrized URL to the results page
+    - URL identifies game and build: `https://<host>/r?g=<game_id>&v=<version>&b=<build>` (e.g. `?g=gbcp&v=1.2.0&b=ab12`)
+      - `g` = game id (short slug, from `game_name`), `v` = `version` from `g_settings`, `b` = optional build/ROM hash (distinguishes patched ROMs)
+      - Optional `&l=<lang>` and `&d=<difficulty>` if results must be split by mode
+      - Params are fixed at flash time: one sticker per game+version; page rejects unknown `g`/`v`
+      - Same values shown on screen next to the check code, so the page can cross-check what the player types
+    - Game shows final results on the credits/win screen (score, player name, optional short check code); player reads them
+    - Player taps phone on the sticker → page opens → types the result by hand → submit
+    - Trust-based, but **check code is mandatory**: page rejects any submission without a valid code
+    - Check code = keyed hash (16-32 bit, shown as ~8 base32/hex chars) over `g|v|b|score|name`, with a secret key compiled into the ROM; page recomputes it with the same key
+      - Plain 16-bit sum is NOT enough: no key, so a cheater can compute valid codes by hand
+      - Stops casual cheating (typing a made-up score) and catches typos; also binds the result to game/version/build
+      - Limit: the key lives in the ROM, so anyone who dumps it can forge codes. Accepted; real anti-cheat would need a server-side session, out of scope
+      - Mitigations if needed: one code per run (include `seed`/`play_count`), page rejects duplicate codes, rotate key per version
+    - Cost: zero firmware work beyond a results screen; no audio encoding, no extra hardware on the GBC
 
 - [ ] **Extra Visual / Gameplay**
   - [ ] Advanced mini visual effects (shake, fade, parallax scroll)
