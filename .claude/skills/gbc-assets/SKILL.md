@@ -24,6 +24,15 @@ Generated files are committed. Build does not need Python; only regenerating doe
 Before overwriting an existing entry's output, `git diff` the result: regeneration of
 the committed player/tileset files differs only by header guard + whitespace.
 
+## Gameplay world (not via gen_assets)
+
+`python tools/build_world.py` builds the island from the Overworld sheet: terrain shapes, objects and
+points of interest are constants at the top of the script. It writes `res/maps/world_data.inc` +
+`world_map.h` (included by `gameplay.c`, same bank), `assets/world/world_preview.png` (look at it after
+every change) and the treasure/hazard PNGs in `assets/sprites/` (then `gen_assets.py treasure hazard`).
+Limits it enforces: 82 BG tiles (168-249), 6 fixed palettes (BG slots 2-7), objects on matching ground,
+every point of interest reachable from spawn. `tests/test_world_map.py` fails if the outputs are stale.
+
 ## Manifest (`assets/assets.json`, paths relative to `assets/`)
 
 ```json

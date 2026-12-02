@@ -81,6 +81,7 @@ list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/include)
 list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/res/sprites)
 list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/res/tiles)
 list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/res/music)
+list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/res/maps)
 
 # --- ROM banking ---
 list(APPEND LCC_FLAGS -Wm-yo8)   # 8 ROM banks = 128 KB
@@ -103,6 +104,8 @@ add_custom_command(
   # ROM/WRAM budget report; fails the build on area overlap or overflow
   COMMAND "${GBDK_ROOT}/bin/romusage.exe" "${ROM_DIR}/${PROJECT_NAME}.map" -g -sC -E -R
   DEPENDS ${SRC_FILES} ${RES_SOURCES}
+          "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_data.inc"
+          "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_map.h"
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   COMMENT "Building ${ROM_NAME} with ${LCC}"
   VERBATIM
@@ -127,6 +130,7 @@ foreach(t save utils world bank)
     OUTPUT "${TEST_DIR}/test_${t}.gbc"
     COMMAND "${LCC}" ${LCC_FLAGS} -I${CMAKE_CURRENT_SOURCE_DIR}/tests/rom -o "${TEST_DIR}/test_${t}.gbc" ${srcs}
     DEPENDS ${srcs} "${CMAKE_CURRENT_SOURCE_DIR}/tests/rom/harness.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_map.h"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     COMMENT "Building test_${t}.gbc"
     VERBATIM
