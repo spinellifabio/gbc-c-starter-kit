@@ -1,5 +1,6 @@
 #include <gb/gb.h>
 #include <gb/cgb.h>
+#include <gb/metasprites.h>
 #include <gbdk/font.h>
 
 #include <stdint.h>
@@ -16,8 +17,8 @@
 #include "game_system.h"
 #include "lang.h"
 #include "save.h"
-#include "tileset.h"
-#include "world_defs.h"
+#include "treasure.h"
+#include "hazard.h"
 #include "sprite.h"
 #include "background.h"
 #include "palette.h"
@@ -26,11 +27,14 @@
 #include "logo.h"
 #include "vram_layout.h"
 
-#if VRAM_BG_LOGO + LOGO_TILE_COUNT > VRAM_BG_WORLD
-#error "title logo overflows into the world tileset"
+#if VRAM_BG_LOGO + LOGO_TILE_COUNT > VRAM_SHARED_FIRST
+#error "title logo overflows into the shared BG/sprite VRAM"
 #endif
-#if VRAM_BG_WORLD + tileset_TILE_COUNT > VRAM_SHARED_FIRST
-#error "world tileset reaches the shared BG/sprite VRAM"
+#if treasure_TILE_COUNT != 4 || hazard_TILE_COUNT != 4
+#error "game_objects.c draws objects as two 8x16 columns (tile base and base+2)"
+#endif
+#if HAZARD_TILE + hazard_TILE_COUNT > CAT_IDLE_TILE
+#error "hazard overflows into the cat"
 #endif
 #if CAT_IDLE_TILE + cat_idle_TILE_COUNT > VRAM_SHARED_FIRST
 #error "cat_idle overflows into the shared block"
@@ -44,15 +48,6 @@
 #if woman_PALETTE_COUNT != 2
 #error "woman palettes live in OBJ slots 6-7"
 #endif
-
-/* Object OBJ palettes — slots 2/3 (data-model.md E4). Distinct from the
- * player's slots 0/1 so treasure/hazard no longer alias the player's colors. */
-static const palette_color_t treasure_palette[4] = {
-    RGB8(  0,  0,  0), RGB8(255,215,  0), RGB8(139, 69, 19), RGB8(255,255,255)
-};
-static const palette_color_t hazard_palette[4] = {
-    RGB8(  0,  0,  0), RGB8(255,220,  0), RGB8(200, 40,  0), RGB8(255,255,255)
-};
 
 /* BG palette slot 1 — cursor-row highlight for menu screens (options/slot
  * select). Slot 0 is claimed per-scene by set_solid_bkg(); this is the
@@ -107,6 +102,21 @@ void lcd_wobble_stop(void) {
     }
 }
 
+#define PLAYER_OAM 20u
+
+void player_draw(uint8_t dir, uint8_t run_idx, uint8_t oam_x, uint8_t oam_y) {
+    uint8_t previous = CURRENT_BANK;
+    if (run_idx == 0xFFu) {
+        SWITCH_ROM(BANK(player_idle));
+        move_metasprite_ex(player_idle_metasprites[dir], 0u, 0u, PLAYER_OAM, oam_x, oam_y);
+    } else {
+        SWITCH_ROM(BANK(player_run));
+        move_metasprite_ex(player_run_metasprites[run_idx], player_idle_TILE_COUNT,
+                           player_idle_PALETTE_COUNT, PLAYER_OAM, oam_x, oam_y);
+    }
+    SWITCH_ROM(previous);
+}
+
 void game_system_init(void) {
     cgb_compatibility();
 
@@ -126,14 +136,8 @@ void game_system_init(void) {
     text_set_font_base(((pmfont_handle)ibm_font)->first_tile);
     font_set(ibm_font);
 
-    /* World tileset: tiles and palettes only, gameplay draws its own map. */
-    set_bkg_data(VRAM_BG_WORLD, tileset_TILE_COUNT, tileset_tiles);
-
+    /* World tiles and palettes are loaded by gameplay at every entry (boot scratch range). */
     set_bkg_data(LOGO_TILE_BASE, LOGO_TILE_COUNT, logo_tiles);
-
-    if (_cpu == CGB_TYPE) {
-        set_bkg_palette(0u, tileset_PALETTE_COUNT, tileset_palettes);
-    }
 
     /* Sprite art is banked: switch before each upload (this file stays in bank 0). */
     SWITCH_ROM(BANK(player_idle));
@@ -146,9 +150,10 @@ void game_system_init(void) {
     if (_cpu == CGB_TYPE) {
         set_sprite_palette(player_idle_PALETTE_COUNT, player_run_PALETTE_COUNT, player_run_palettes);
     }
-    SWITCH_ROM(BANK(treasure_tiles));       /* hazard_tiles lives in the same file */
-    set_sprite_data(TREASURE_TILE,          4u,                        treasure_tiles);
-    set_sprite_data(HAZARD_TILE,            4u,                        hazard_tiles);
+    SWITCH_ROM(BANK(treasure));
+    set_sprite_data(TREASURE_TILE,          treasure_TILE_COUNT,       treasure_tiles);
+    SWITCH_ROM(BANK(hazard));
+    set_sprite_data(HAZARD_TILE,            hazard_TILE_COUNT,         hazard_tiles);
     SWITCH_ROM(BANK(cat_idle));
     set_sprite_data(CAT_IDLE_TILE,          cat_idle_TILE_COUNT,       cat_idle_tiles);
     if (_cpu == CGB_TYPE) {
@@ -169,8 +174,10 @@ void game_system_init(void) {
          * treasure/hazard used no palette of their own and aliased the
          * player's slots (palette bleed); cat/cutscene actors were never
          * given a palette at all. */
-        palette_set_obj(3u, treasure_palette);
-        palette_set_obj(4u, hazard_palette);
+        SWITCH_ROM(BANK(treasure));
+        palette_set_obj(3u, treasure_palettes);
+        SWITCH_ROM(BANK(hazard));
+        palette_set_obj(4u, hazard_palettes);
         palette_set_bkg(1u, highlight_bkg_palette);
     }
 
