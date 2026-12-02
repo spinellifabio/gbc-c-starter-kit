@@ -11,7 +11,7 @@
 #define intro_bg_TILE_H 8
 #define intro_bg_WIDTH 160
 #define intro_bg_HEIGHT 144
-#define intro_bg_TILE_COUNT 62
+#define intro_bg_TILE_COUNT 75
 #define intro_bg_PALETTE_COUNT 5
 #define intro_bg_COLORS_PER_PALETTE 4
 #define intro_bg_TOTAL_COLORS 20
@@ -26,6 +26,6 @@ extern const unsigned char intro_bg_map_attributes[360];
 BANKREF_EXTERN(intro_bg)
 
 extern const palette_color_t intro_bg_palettes[20];
-extern const uint8_t intro_bg_tiles[992];
+extern const uint8_t intro_bg_tiles[1200];
 
 #endif

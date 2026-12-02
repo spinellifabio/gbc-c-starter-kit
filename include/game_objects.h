@@ -30,7 +30,7 @@ typedef struct {
  * 100..103 : obj_treasure       (4 tiles)
  * 104..107 : obj_hazard         (4 tiles)
  * 108..115 : cat_idle           (8 tiles)
- * 128..165 : woman              (38 tiles)
+ * 128..157 : woman              (30 tiles)
  */
 extern const uint8_t treasure_tiles[];
 BANKREF_EXTERN(treasure_tiles)

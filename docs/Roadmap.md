@@ -206,7 +206,7 @@ Tracks which visual assets still need custom artwork to replace placeholders.
 | `res/sprites/player_idle.h` | Player standing (4 dirs) | Placeholder | Replace with final character art |
 | `res/sprites/player_run.h` | Player walking (4 dirs × 6 frames) | Placeholder | Replace with final character art |
 | `res/sprites/cat_idle.h` | Cat NPC (idle + sprint AI), intro cutscene | Done (grey tabby, 2 frames) | Walk/sprint frames still missing |
-| `res/sprites/woman.h` | Woman in the intro cutscene | Done (idle front + 6 run frames) | Other idle directions not drawn |
+| `res/sprites/woman.h` | Woman in the intro cutscene | Done (idle front + 6 run frames, from Modern Interiors `Amelia`) | Free pack license is non-commercial |
 | `assets/sprites/Alex_*` | Man in the intro cutscene | Reused as is | Palette aligned with the shared palette |
 
 > All sprites: 16×16 px, 8×16 OAM mode, up to 4 CGB palettes. Use `png2asset` to regenerate `.h`/`.c` from source PNG.
@@ -218,16 +218,16 @@ Tracks which visual assets still need custom artwork to replace placeholders.
 100-103 : obj_treasure       (4 tiles)
 104-107 : obj_hazard         (4 tiles)
 108-115 : cat_idle           (8 tiles)
-128-165 : woman             (38 tiles)
+128-157 : woman             (30 tiles)
 ```
-160 of 256 VRAM sprite tiles used. 88 tiles free (indices 168–255) — managed by `sprite_alloc` via `TileAlloc` ref-count table (`SPRITE_FIRST_FREE_TILE = 168`).
+152 of 256 VRAM sprite tiles used. 88 tiles free (indices 168–255) — managed by `sprite_alloc` via `TileAlloc` ref-count table (`SPRITE_FIRST_FREE_TILE = 168`).
 
 ### Background / Tileset Assets
 
 | Asset | Used by | Status | Notes |
 |-------|---------|--------|-------|
 | `res/tiles/tileset.*` | Gameplay world map (water/sand/grass) | Placeholder | Replace with final tileset |
-| `res/tiles/intro_bg.*` | Intro cutscene (trees, house, path, grass; tiles from `assets/tileset/NEW Overworld`) | Done | 62 tiles in boot scratch 168+, BG palette slots 2-6 |
+| `res/tiles/intro_bg.*` | Intro cutscene (trees, house, path, grass; tiles from `assets/tileset/NEW Overworld`) | Done | 75 tiles in boot scratch 168+, BG palette slots 2-6 |
 | *(missing)* | Splash screen | Placeholder (solid black) | Replace with dedicated art when ready |
 | *(missing)* | Title screen logo/background | Placeholder (solid black) | Logo/tilemap art needed; high priority |
 | *(missing)* | Options screen background | Placeholder (solid black) | Optional decorative art |

@@ -11,7 +11,7 @@
 #define woman_TILE_H 16
 #define woman_WIDTH 16
 #define woman_HEIGHT 32
-#define woman_TILE_COUNT 38
+#define woman_TILE_COUNT 30
 #define woman_PALETTE_COUNT 2
 #define woman_COLORS_PER_PALETTE 4
 #define woman_TOTAL_COLORS 8
@@ -24,6 +24,6 @@ extern const metasprite_t* const woman_metasprites[7];
 BANKREF_EXTERN(woman)
 
 extern const palette_color_t woman_palettes[8];
-extern const uint8_t woman_tiles[608];
+extern const uint8_t woman_tiles[480];
 
 #endif
