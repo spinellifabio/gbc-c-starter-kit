@@ -29,13 +29,23 @@
       "src": "splash/splash_particles.png",
       "frame": [8, 16],
       "flags": ["-noflip", "-keep_palette_order"]
+    },
+    "treasure": {
+      "src": "sprites/treasure_16x16.png",
+      "frame": [16, 16],
+      "pivot": [0, 0],
+      "hitbox": [16, 16],
+      "flags": ["-keep_duplicate_tiles", "-noflip"]
+    },
+    "hazard": {
+      "src": "sprites/hazard_16x16.png",
+      "frame": [16, 16],
+      "pivot": [0, 0],
+      "hitbox": [16, 16],
+      "flags": ["-keep_duplicate_tiles", "-noflip"]
     }
   },
   "tilesets": {
-    "tileset": {
-      "src": "tileset/tileset_temp.png",
-      "flags": ["-map", "-use_map_attributes", "-noflip"]
-    },
     "intro_bg": {
       "src": "intro/intro_bg.png",
       "flags": ["-map", "-use_map_attributes", "-noflip", "-tile_origin", "168", "-b", "255"]
