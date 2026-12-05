@@ -2,6 +2,39 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-05
+
+### 🚀 Features
+
+- *(lang)* Route all visible text through lang_str ([`11c8a62`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/11c8a627b13b13cd868896e2e6253cc97c5448bd))
+- *(intro)* Scroll background and sway grass tufts ([`2c9d4ed`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/2c9d4ed20de157d79f4344bc21f456a347769528))
+- *(splash)* Redraw boot splashes in game colours ([`4562095`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/45620951633129bcf5f4416f1df62185c02ce6fb))
+- *(sprites)* Add treasure and hazard sprites, drop tileset ([`4b8cd71`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/4b8cd71cc1a01487708fd18fde91e84137ac26f9))
+- *(world)* Generate 32x32 island from build_world.py ([`0c1cd72`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/0c1cd72d32b1d870382aab03d99a0682e9f40487))
+- *(intro)* Redraw woman and grass background ([`0fd4837`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/0fd483755b00bd6a1aa4f62c7058eefe8b94a5d0))
+- *(intro)* Add woman, cat and outdoor background ([`caf9021`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/caf9021650d9429d12b0e1929ce6ee9394ce1248))
+- *(splash)* Add parody boot splashes ([`9bee623`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/9bee623ed53af079d9181a4f1fe3cc9641a8b378))
+- *(build)* Autobank game ROM and report budget ([`12eebae`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/12eebae0e62c30921c5a322ee22ab657f1fbd56a))
+
+### 🐛 Bug Fixes
+
+- *(title)* Redraw full title screen after options ([`ef829b5`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/ef829b58f6b15a22091e7925e07b552e3527b94a))
+- *(dialogue)* Draw box frame from border tiles ([`1b8c80b`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/1b8c80b4b3f7fe99269f88b7298bd0c7cd9a0763))
+- *(utils)* Make fade_to_black work on CGB ([`8fa8608`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/8fa8608becf34501f049f9de71d07f64d78d9ecd))
+- *(slot-menu)* Cast printf %c args and show full score ([`6cb2e61`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/6cb2e61484c5b2f64dff39102cc560b596c477a9))
+
+### 🚜 Refactor
+
+- *(gameplay)* Use uint16 positions and foot-box physics ([`5412e10`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/5412e10fbb7e1470fdf1ceb79cb1f60a2a9a7a5b))
+- *(vram)* Centralize tile index map ([`6d733d3`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/6d733d3f760c8872b7f886eda432d5afca22e9fc))
+
+### 📚 Documentation
+
+- Sync roadmap and screen flow with localized texts and slot select ([`13086e2`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/13086e28b006963163730970519b74659f302042))
+- *(readme)* Fix version badge and add splash/intro feature ([`a79465c`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/a79465c74199821789c25256e4ea8ee9c1f9b0ce))
+- *(roadmap)* Add NFC sticker results submission option ([`0ea4ffb`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/0ea4ffb538e51be5c261e8efe7008fd0e011613b))
+- Add gbc-dev skill and evaluated-skills notes ([`d995974`](https://github.com/spinellifabio/gbc-c-starter-kit/commit/d99597424b03d067a346d03a3b70684a9a6c82d1))
+
 ## [0.1.0] - 2026-11-06
 
 ### 🚀 Features
