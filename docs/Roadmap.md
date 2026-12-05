@@ -39,10 +39,10 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 6. Advanced Title Screen
 
-- [ ] Display game_name + version + optional logo
-- [ ] START → **Slot Selection / Continue** (see Section 7; slot menu in `src/slot_menu.c`)
-- [ ] SELECT → options menu
-- [ ] Multilanguage options working also in UI messages
+- [x] Display game_name + version + optional logo
+- [x] START → **Slot Selection / Continue** (see Section 7; slot menu in `src/slot_menu.c`)
+- [x] SELECT → options menu
+- [x] Multilanguage options working also in UI messages
 
 ## 7. Save System (3 Slots) and Game Resume
 
@@ -78,7 +78,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 - [x] Scrolling or static credits screen
 - [x] Ability to return to title or full reset
-- [ ] Global language respected also in credits
+- [x] Global language respected also in credits
 
 ## 9. Audio (BGM + SFX)
 
@@ -137,7 +137,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 10. Multilanguage
 
-- [ ] All texts: splash, title, options, dialogue, game over, credits
+- [x] All texts: splash, title, options, dialogue, game over, credits
 - [x] Real-time language switch via options menu
 - [x] Prepared for more than two languages (scalable)
 - [x] **New slot menu entries** (see Section 6) integrated in `lang.h/.c` (`STR_SLOT_*`)

@@ -9,11 +9,11 @@ flowchart TD
   INTRO["Intro Cutscene (text + typewriter)"]:::Impl
   TITLE["Title Screen"]:::Impl
   OPTIONS["Options Menu (multilingual, live switch)"]:::Impl
+  SLOT["Save Slots (3) / Continue"]:::Impl
   GAMEPLAY["Gameplay Screen (test loop)"]:::Impl
   CREDITS["Credits Screen (scroll, skippable)"]:::Impl
 
   %% PLANNED SCREENS / ENHANCEMENTS (from roadmap)
-  SLOT["Save Slots (3) / Continue"]:::Planned
   ADV_INTRO["Animated Intro / Cutscene"]:::Planned
   ADV_TITLE["Advanced Title (logo, polish)"]:::Planned
   GAMEOVER["Game Over Screen"]:::Planned
@@ -26,14 +26,11 @@ flowchart TD
   TITLE -- "SELECT → Options" --> OPTIONS
   OPTIONS -- "B → Back" --> TITLE
 
-  %% Implemented START behavior
-  TITLE -- "START → Play (current)" --> GAMEPLAY
-
-  %% Planned START behavior (slot select / continue)
-  TITLE -. "START → Slot Select (future)" .-> SLOT
-  SLOT -. "Continue (valid slot)" .-> GAMEPLAY
-  SLOT -. "New Game / Overwrite" .-> GAMEPLAY
-  SLOT -. "Erase Slot" .-> SLOT
+  %% START behavior (slot select / continue)
+  TITLE -- "START → Slot Select" --> SLOT
+  SLOT -- "Continue (valid slot)" --> GAMEPLAY
+  SLOT -- "New Game / Overwrite" --> GAMEPLAY
+  SLOT -- "Erase Slot" --> SLOT
 
   %% Gameplay outcomes
   GAMEPLAY -- "Completion" --> CREDITS
