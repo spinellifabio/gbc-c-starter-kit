@@ -17,8 +17,8 @@
 #define NPC_STATE_SPRINT  1u
 
 typedef struct {
-    uint8_t x;
-    uint8_t y;
+    uint16_t x;                 /* top-left of the 16x16 sprite, world px */
+    uint16_t y;
     uint8_t active;
     uint8_t anim_timer;
     uint8_t sprite_tile;        /* current base tile (toggled by animation) */
@@ -32,7 +32,7 @@ typedef struct {
 } Npc;
 
 /* Initialize one NPC slot. Returns 1 on success, 0 if index out of range. */
-uint8_t npc_init(uint8_t idx, uint8_t x, uint8_t y,
+uint8_t npc_init(uint8_t idx, uint16_t x, uint16_t y,
                  uint8_t sprite_tile_base, uint8_t palette, uint8_t dialogue_id) BANKED;
 
 /* Zero array + seed world NPCs. Call from reset_gameplay(). */
@@ -41,7 +41,7 @@ void npc_init_all(void) BANKED;
 /* Per-NPC functions */
 void    npc_update(uint8_t idx) BANKED;
 void    npc_draw(uint8_t idx, uint16_t cam_x, uint16_t cam_y) BANKED;
-uint8_t npc_check_collision(uint8_t idx, uint8_t px, uint8_t py, uint8_t pw, uint8_t ph) BANKED;
+uint8_t npc_check_collision(uint8_t idx, uint16_t px, uint16_t py, uint8_t pw, uint8_t ph) BANKED;
 void    npc_interact(uint8_t idx) BANKED;
 
 /* Bulk helpers — iterate all active NPCs */
@@ -49,6 +49,6 @@ void npc_update_all(void) BANKED;
 void npc_draw_all(uint16_t cam_x, uint16_t cam_y) BANKED;
 
 /* Returns 1 if any active NPC blocks the given AABB (solid collision) */
-uint8_t npc_solid_at(uint8_t px, uint8_t py, uint8_t pw, uint8_t ph) BANKED;
+uint8_t npc_solid_at(uint16_t px, uint16_t py, uint8_t pw, uint8_t ph) BANKED;
 
 #endif /* NPC_H */

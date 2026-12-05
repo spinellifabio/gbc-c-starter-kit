@@ -4,8 +4,12 @@
 #include <stdint.h>
 #include <string.h>
 
+#include <gb/cgb.h>
+
 #include "dialogue.h"
 #include "lang.h"
+#include "palette.h"
+#include "vram_layout.h"
 
 #define DIALOG_BOX_WIDTH          20u
 #define DIALOG_BOX_HEIGHT         5u
@@ -72,7 +76,7 @@ static uint8_t is_alpha_numeric(char c) {
 static uint8_t should_break_line(const char *text, uint16_t index, uint8_t row_size) {
     if (row_size >= INNER_DIALOGUE_BOX_WIDTH) return 1u;
     char c = text[index];
-    if (c == '\0') return 0u;
+    if ((c == '\0') || (c == '\n')) return 0u;
     if (is_alpha_numeric(c)) return 0u;
 
     uint8_t distance = (uint8_t)(row_size + 1u);
@@ -83,26 +87,68 @@ static uint8_t should_break_line(const char *text, uint16_t index, uint8_t row_s
     return (uint8_t)(distance > INNER_DIALOGUE_BOX_WIDTH);
 }
 
-static void draw_dialogue_box(void) {
-    set_win_char(0u, 0u, '+');
-    for (uint8_t x = 1u; x < (uint8_t)(DIALOG_BOX_WIDTH - 1u); x++) {
-        set_win_char(x, 0u, '-');
-    }
-    set_win_char((uint8_t)(DIALOG_BOX_WIDTH - 1u), 0u, '+');
+/* The IBM font has no box-drawing glyphs, so the frame uses 8 dedicated tiles. */
+enum { B_TL, B_T, B_TR, B_L, B_R, B_BL, B_B, B_BR, B_COUNT };
 
-    for (uint8_t y = 1u; y < (uint8_t)(DIALOG_BOX_HEIGHT - 1u); y++) {
-        set_win_char(0u, y, '|');
-        for (uint8_t x = 1u; x < (uint8_t)(DIALOG_BOX_WIDTH - 1u); x++) {
-            set_win_char(x, y, ' ');
+/* Row bitmasks (bit 7 = leftmost pixel); a 2 px line drawn in colour index 3. */
+static const uint8_t border_rows[B_COUNT][8] = {
+    {0x00, 0x00, 0x3F, 0x3F, 0x30, 0x30, 0x30, 0x30},  /* TL */
+    {0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00},  /* T  */
+    {0x00, 0x00, 0xFC, 0xFC, 0x0C, 0x0C, 0x0C, 0x0C},  /* TR */
+    {0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30},  /* L  */
+    {0x0C, 0x0C, 0x0C, 0x0C, 0x0C, 0x0C, 0x0C, 0x0C},  /* R  */
+    {0x30, 0x30, 0x30, 0x30, 0x3F, 0x3F, 0x00, 0x00},  /* BL */
+    {0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00},  /* B  */
+    {0x0C, 0x0C, 0x0C, 0x0C, 0xFC, 0xFC, 0x00, 0x00},  /* BR */
+};
+
+/* Neutral dark panel: slot 1 is borrowed from the menu highlight and restored on close. */
+static const palette_color_t dialogue_palette[4] = {
+    RGB8(16, 16, 16), RGB8(140, 140, 140), RGB8(200, 200, 200), RGB8(255, 255, 255)
+};
+
+#define DIALOGUE_PALETTE_SLOT 1u
+
+static void set_win_border(uint8_t x, uint8_t y, uint8_t piece) {
+    set_win_tile_xy(x, y, (uint8_t)(VRAM_BG_BORDER + piece));
+}
+
+static void upload_border_tiles(void) {
+    uint8_t buf[B_COUNT * 16u];
+    for (uint8_t i = 0u; i < B_COUNT; i++) {
+        for (uint8_t r = 0u; r < 8u; r++) {
+            uint8_t m = border_rows[i][r];
+            buf[i * 16u + r * 2u] = m;
+            buf[i * 16u + r * 2u + 1u] = m;
         }
-        set_win_char((uint8_t)(DIALOG_BOX_WIDTH - 1u), y, '|');
+    }
+    set_bkg_data(VRAM_BG_BORDER, B_COUNT, buf);
+}
+
+static void draw_dialogue_box(void) {
+    const uint8_t last_x = (uint8_t)(DIALOG_BOX_WIDTH - 1u);
+    const uint8_t last_y = (uint8_t)(DIALOG_BOX_HEIGHT - 1u);
+
+    upload_border_tiles();
+    if (_cpu == CGB_TYPE) {
+        set_bkg_palette(DIALOGUE_PALETTE_SLOT, 1u, dialogue_palette);
+        VBK_REG = 1u;
+        fill_win_rect(0u, 0u, DIALOG_BOX_WIDTH, DIALOG_BOX_HEIGHT, DIALOGUE_PALETTE_SLOT);
+        VBK_REG = 0u;
     }
 
-    set_win_char(0u, (uint8_t)(DIALOG_BOX_HEIGHT - 1u), '+');
-    for (uint8_t x = 1u; x < (uint8_t)(DIALOG_BOX_WIDTH - 1u); x++) {
-        set_win_char(x, (uint8_t)(DIALOG_BOX_HEIGHT - 1u), '-');
+    set_win_border(0u, 0u, B_TL);
+    set_win_border(last_x, 0u, B_TR);
+    set_win_border(0u, last_y, B_BL);
+    set_win_border(last_x, last_y, B_BR);
+    for (uint8_t x = 1u; x < last_x; x++) {
+        set_win_border(x, 0u, B_T);
+        set_win_border(x, last_y, B_B);
     }
-    set_win_char((uint8_t)(DIALOG_BOX_WIDTH - 1u), (uint8_t)(DIALOG_BOX_HEIGHT - 1u), '+');
+    for (uint8_t y = 1u; y < last_y; y++) {
+        set_win_border(0u, y, B_L);
+        set_win_border(last_x, y, B_R);
+    }
 }
 
 static void clear_dialogue_text(void) {
@@ -131,6 +177,9 @@ static void slide_dialogue_box_off_screen(void) {
         wait_vbl_done();
     }
     HIDE_WIN;
+    if (_cpu == CGB_TYPE) {
+        set_bkg_palette(DIALOGUE_PALETTE_SLOT, 1u, g_highlight_bkg_palette);
+    }
 }
 
 static void show_continue_arrow(void) {
@@ -148,6 +197,12 @@ static void prompt_continue(void) {
     clear_dialogue_text();
 }
 
+static void put_win_str(uint8_t x, uint8_t y, const char *s) {
+    while (*s) {
+        set_win_char(x++, y, *s++);
+    }
+}
+
 uint8_t dialogue_show_yes_no(const char *question) {
     uint8_t selected = 0; // 0 = Yes, 1 = No
     uint8_t blink_timer = 0;
@@ -160,11 +215,8 @@ uint8_t dialogue_show_yes_no(const char *question) {
     clear_dialogue_text();
 
     // Position the yes/no prompt at the bottom of the dialogue box
-    set_win_char(5, 3, 'Y');
-    set_win_char(6, 3, 'E');
-    set_win_char(7, 3, 'S');
-    set_win_char(10, 3, 'N');
-    set_win_char(11, 3, 'O');
+    put_win_str(5u, 3u, lang_str(STR_YES));
+    put_win_str(10u, 3u, lang_str(STR_NO));
 
     // Initial cursor position
     set_win_char(4, 3, '>');

@@ -65,7 +65,7 @@ def main():
             p2a(ROOT / "assets" / t["src"], ROOT / "res" / "tiles" / f"{name}.c",
                 t.get("flags", []))
 
-    # includes hand-managed legacy sprites (cat_idle, cutscene_*) that share the VRAM
+    # includes hand-managed legacy sprites (none left) that share the VRAM
     used = 0
     for h in sorted((ROOT / "res" / "sprites").glob("*.h")):
         n = int(re.search(r"_TILE_COUNT (\d+)", h.read_text()).group(1))

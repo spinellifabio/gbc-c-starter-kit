@@ -33,8 +33,13 @@ void set_solid_bkg(palette_color_t color);
 #define BKG_COLOR_GAMEOVER  RGB8( 64,  0,  0)   /* dark red    — danger */
 #define BKG_COLOR_WIN       RGB8( 48, 40,  0)   /* dark gold   — victory */
 #define BKG_COLOR_CREDITS   RGB8(  0, 32, 48)   /* dark teal   — end roll */
+/* Blocking fades, DMG and CGB. After fade_to_black() the palettes stay black
+ * until fade_from_black() or fade_reset(). */
 void fade_to_black(uint8_t frames);
 void fade_from_black(uint8_t frames);
+void fade_reset(void);
+/* level 0 = unchanged .. 3 = black. */
+palette_color_t color_darken(palette_color_t color, uint8_t level);
 
 /**
  * @brief Waits for any button press and clears the input buffer
@@ -75,5 +80,11 @@ void print_centered(const char *text, uint8_t row);
  * no-op on DMG). Used to highlight the cursor's row on menu screens.
  */
 void bg_row_highlight(uint8_t row, uint8_t x, uint8_t width, uint8_t palette_idx);
+
+/* VRAM uploads from autobanked art: they live in bank 0, switch to `bank`
+ * (BANK(sym)) and restore it, so banked code can call them. */
+void load_banked_bkg(uint8_t bank, uint8_t first_tile, uint8_t count, const uint8_t *tiles);
+void load_banked_sprite(uint8_t bank, uint8_t first_tile, uint8_t count, const uint8_t *tiles);
+void set_banked_map(uint8_t bank, uint8_t x, uint8_t y, uint8_t w, uint8_t h, const uint8_t *map);
 
 #endif // UTILS_H

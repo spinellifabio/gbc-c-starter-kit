@@ -33,13 +33,21 @@ Screen flow: splash → intro → title → [options] → gameplay → game over
 | `src/dialogue.c` | Sliding dialogue box, typewriter effect |
 | `src/input.c` | `get_pressed()` + `flush_input()` |
 | `src/utils.c` | `fade_to_black()`, `clear_screen()`, `print_centered()`, `int_to_str()` |
-| `include/world_defs.h` | `MAP_WIDTH`, `TILE_SIZE`, `FONT_OFFSET` |
+| `include/world_defs.h` | `MAP_WIDTH`, `TILE_SIZE` |
+| `include/vram_layout.h` | VRAM tile map (BG and sprite indices) |
 
 `sprite.c` / `background.c` are built and used (`game_system.c`, `effects.c`).
 
 Hardware limits, budgets, banking and design notes: `.claude/skills/gbc-dev/`.
 
 VRAM sprites: 0–19 Alex idle, 20–99 Alex run, 100–103 treasure, 104–107 hazard.
+Gameplay map: `python tools/build_world.py` regenerates `res/maps/` (tiles, quads, flags, map) and
+`assets/world/world_preview.png`; the world owns BG tiles 168–255 while gameplay runs (never use the
+`sprite_alloc` range there; max 82 tiles, 250+ = splash particles). Player feet = `player.x/y`, terrain flags per cell (solid/slow).
+
+Boot splashes: `splash_sequence()` in `src/splash.c`, one line per splash, one autobanked file each.
+Add one: `src/splash_xxx.c` + `CMakeLists.txt` + prototype in `include/splash.h` + call (contract in
+that header). Remove: the reverse. Their art uses tiles 168–255 (shared BG/sprite VRAM, boot only).
 
 CGB detected at runtime: `_cpu == CGB_TYPE`. DMG skips palettes gracefully.
 

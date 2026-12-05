@@ -8,8 +8,7 @@
 ![C](https://img.shields.io/badge/language-C-555.svg)
 ![Windows](https://img.shields.io/badge/OS-Windows-blue.svg)
 ![VS Code](https://img.shields.io/badge/Editor-VS%20Code-blue.svg)
-![coverage](https://img.shields.io/badge/coverage-15%25-red)
-![version](https://img.shields.io/badge/version-0.2.0-blue)
+![version](https://img.shields.io/github/v/tag/spinellifabio/gbc-c-starter-kit?label=version)
 
 A starter kit for developing **Game Boy Color** games in **C**, powered by **gbdk-2020**, **CMake**, and **Ninja**.
 Provides a clean project structure and build setup to jumpstart your homebrew development.
@@ -47,6 +46,7 @@ The C compiler is provided by gbdk-2020 (`lcc`); no separate GCC/Clang is needed
 - Compatible with **Visual Studio Code** on Windows (with CMake Tools extension)
 - Integrated with **bgbw64 emulator** for testing the compiled ROMs directly from the project
 - State-based game loop with smooth screen transitions
+- Parody boot splashes and an animated intro cutscene (dialogue synced to frames, skippable)
 - **Game State Management**
   - Centralized game state tracking (lives, score, level)
   - Easy state initialization and reset

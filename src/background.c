@@ -69,7 +69,7 @@ void bg_load(uint8_t layer,
      * kit always calls bg_load right after wait_vbl_done() — FR-008.
      */
 
-    /* Load tile data into BG tile range 0..tile_count-1 (below FONT_OFFSET). */
+    /* Load tile data into BG tile range 0..tile_count-1 (below VRAM_SHARED_FIRST). */
     VBK_REG = 0u;
     set_bkg_data(BG_CONTENT_TILE_START, tile_count, tiles);
 

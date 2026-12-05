@@ -53,6 +53,7 @@ class Utils(RomCase):
         "int_to_str 0", "int_to_str 65535", "int_to_str zero-pad", "int_to_str min_digits < digits",
         "int_to_str inner zeros", "tile of space", "tile of A", "tile of ~",
         "tile below space -> space", "tile DEL -> space", "tile high bit -> space",
+        "cgb fade out is black", "cgb fade in restores", "cgb fade_reset restores",
     )
 
 
@@ -63,6 +64,7 @@ class World(RomCase):
         "npc overlap", "npc left edge touch", "npc right edge touch", "npc 1px inside",
         "npc inactive slot", "npc index out of range", "npc_solid_at",
         "object hit", "inactive object ignored", "empty space no hit",
+        "npc beyond 255 px", "no uint8 wrap",
     )
 
 

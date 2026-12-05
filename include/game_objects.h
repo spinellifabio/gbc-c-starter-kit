@@ -1,6 +1,7 @@
 #ifndef GAME_OBJECTS_H
 #define GAME_OBJECTS_H
 
+#include "vram_layout.h" /* *_TILE sprite indices */
 #include <gb/gb.h>
 #include <stdint.h>
 
@@ -13,8 +14,8 @@ typedef enum {
 
 // Game object structure
 typedef struct {
-    uint8_t x;
-    uint8_t y;
+    uint16_t x;          /* top-left of the 16x16 sprite, world px */
+    uint16_t y;
     uint8_t width;
     uint8_t height;
     uint8_t sprite_tile;
@@ -26,23 +27,11 @@ typedef struct {
 /* Sprite VRAM layout:
  *   0.. 19 : player_idle       (20 tiles)
  *  20.. 99 : player_run        (80 tiles)
- * 100..103 : obj_treasure       (4 tiles)
- * 104..107 : obj_hazard         (4 tiles)
- * 108..127 : cat_idle          (20 tiles, placeholder)
- * 128..147 : cutscene_player   (20 tiles, placeholder)
- * 148..167 : cutscene_npc      (20 tiles, placeholder)
+ * 100..103 : treasure          (4 tiles)
+ * 104..107 : hazard            (4 tiles)
+ * 108..115 : cat_idle           (8 tiles)
+ * 128..157 : woman              (30 tiles)
  */
-#define TREASURE_TILE        100u
-extern const uint8_t treasure_tiles[];
-BANKREF_EXTERN(treasure_tiles)
-
-#define HAZARD_TILE          104u
-extern const uint8_t hazard_tiles[];
-
-#define CAT_IDLE_TILE        108u
-#define CUTSCENE_PLAYER_TILE 128u
-#define CUTSCENE_NPC_TILE    148u
-
 // Initialize game objects
 void init_game_objects(void) BANKED;
 
@@ -53,7 +42,7 @@ void update_game_objects(void) BANKED;
 void draw_game_objects(uint16_t cam_x, uint16_t cam_y) BANKED;
 
 // Check collision with game objects
-GameObject* check_object_collision(uint8_t x, uint8_t y, uint8_t width, uint8_t height) BANKED;
+GameObject* check_object_collision(uint16_t x, uint16_t y, uint8_t width, uint8_t height) BANKED;
 
 // Handle object interaction
 void handle_object_interaction(GameObject* obj) BANKED;
