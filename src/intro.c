@@ -49,28 +49,119 @@
 #define BUDDY_TARGET_X 100u
 #define LEAD_Y 92u
 #define BUDDY_Y 100u
-#define CAT_X 136u
+/* Start x is off screen (> 167): the scroll brings the cat in from the right
+ * and it ends (CAT_X - 68) clear of the buddy's target. */
+#define CAT_X 190u
 #define CAT_Y 102u
 #define CAT_OAM 8u
 #define CAT_ANIM_FRAMES 30u
 
+/* Slow right-to-left drift: SCX +1 every SCROLL_FRAMES_PER_PX frames, capped so
+ * the view (SCX/8 + 20 cols) never leaves the 32-col map. The 20-col picture is
+ * repeated into cols 20-31 (tile + attribute) to fill the strip scrolled in. */
+#define SCROLL_FRAMES_PER_PX 2u
+#define SCROLL_MAX_PX 96u
+#define MAP_COLS 32u
+
+/* Breeze: a few grass tufts bend 1 px (top 4 rows) and back. Each swaying tile
+ * gets a right and a left variant in free scratch tiles; the sway only rewrites
+ * single map cells (no per-frame tile uploads). Cost: 6 VRAM tiles, 0 WRAM
+ * beyond the locals. */
+#define SWAY_TILE_FIRST 243u
+#define SWAY_KINDS 3u
+#define SWAY_STEP_FRAMES 16u
+#define SWAY_CELLS 10u
+#if intro_bg_TILE_ORIGIN + intro_bg_TILE_COUNT > SWAY_TILE_FIRST \
+    || SWAY_TILE_FIRST + SWAY_KINDS * 2u > SPLASH_SPRITE_TILE
+#error "intro sway tiles must sit between intro_bg and the splash particle tiles"
+#endif
+
+/* Base tiles of the swaying tufts (intro_bg map values, see res/tiles/intro_bg.c). */
+static const uint8_t sway_base[SWAY_KINDS] = {169u, 171u, 232u};
+
+typedef struct {
+    uint8_t col;
+    uint8_t row;
+    uint8_t kind;   /* index into sway_base */
+    uint8_t phase;  /* offset in sway steps, makes the breeze travel */
+} SwayCell;
+
+static const SwayCell sway_cells[SWAY_CELLS] = {
+    {  6u,  0u, 0u, 0u }, { 12u,  0u, 0u, 1u }, {  2u,  1u, 1u, 3u },
+    { 12u,  1u, 1u, 2u }, {  7u, 12u, 0u, 0u }, { 11u, 12u, 1u, 1u },
+    { 14u, 12u, 0u, 2u }, {  8u, 12u, 2u, 3u }, { 13u, 12u, 2u, 1u },
+    {  6u, 14u, 2u, 2u },
+};
+
+/* Builds the bent copies of each sway tile: top 4 rows shifted 1 px, vacated
+ * pixel filled with colour 1 (the grass base). Planar 2bpp: 2 bytes per row. */
+static void upload_sway_tiles(void) {
+    uint8_t buf[16u];
+
+    SWITCH_ROM(BANK(intro_bg));
+    for (uint8_t k = 0u; k < SWAY_KINDS; k++) {
+        const uint8_t *src = &intro_bg_tiles[(uint16_t)(sway_base[k] - intro_bg_TILE_ORIGIN) * 16u];
+        for (uint8_t dir = 0u; dir < 2u; dir++) {
+            for (uint8_t i = 0u; i < 16u; i += 2u) {
+                uint8_t lo = src[i];
+                uint8_t hi = src[i + 1u];
+                if (i < 8u) {
+                    if (dir == 0u) {
+                        lo = (uint8_t)((lo >> 1) | 0x80u);
+                        hi = (uint8_t)(hi >> 1);
+                    } else {
+                        lo = (uint8_t)((lo << 1) | 1u);
+                        hi = (uint8_t)(hi << 1);
+                    }
+                }
+                buf[i] = lo;
+                buf[i + 1u] = hi;
+            }
+            set_bkg_data((uint8_t)(SWAY_TILE_FIRST + k * 2u + dir), 1u, buf);
+        }
+    }
+}
+
+/* Refreshes one tuft: frames 0/2 upright, 1 bent right, 3 bent left. */
+static void sway_update_cell(uint8_t idx, uint8_t step) {
+    const SwayCell *c = &sway_cells[idx];
+    uint8_t f = (uint8_t)((step + c->phase) & 3u);
+    uint8_t tile = sway_base[c->kind];
+    if (f & 1u) {
+        tile = (uint8_t)(SWAY_TILE_FIRST + c->kind * 2u + (f >> 1));
+    }
+    VBK_REG = 0u;
+    set_bkg_tile_xy(c->col, c->row, tile);
+    if (c->col < MAP_COLS - 20u) {
+        set_bkg_tile_xy((uint8_t)(c->col + 20u), c->row, tile);
+    }
+}
+
 static void draw_intro_background(void) {
-    uint8_t row_buf[20u];
+    uint8_t row_buf[MAP_COLS];
 
     DISPLAY_OFF;
     VBK_REG = 0u;
     load_banked_bkg(BANK(intro_bg), intro_bg_TILE_ORIGIN, intro_bg_TILE_COUNT, intro_bg_tiles);
-    set_banked_map(BANK(intro_bg), 0u, 0u, 20u, 18u, intro_bg_map);
+    SWITCH_ROM(BANK(intro_bg));
+    upload_sway_tiles();
     if (_cpu == CGB_TYPE) {
-        SWITCH_ROM(BANK(intro_bg));
         set_bkg_palette(INTRO_BG_FIRST_PALETTE, intro_bg_PALETTE_COUNT, intro_bg_palettes);
-        for (uint8_t row = 0u; row < 18u; row++) {
-            for (uint8_t col = 0u; col < 20u; col++) {
-                row_buf[col] = (uint8_t)(intro_bg_map_attributes[(uint16_t)row * 20u + col]
+    }
+    for (uint8_t row = 0u; row < 18u; row++) {
+        const uint16_t base = (uint16_t)row * 20u;
+        for (uint8_t col = 0u; col < MAP_COLS; col++) {
+            row_buf[col] = intro_bg_map[base + (col < 20u ? col : (uint8_t)(col - 20u))];
+        }
+        VBK_REG = 0u;
+        set_bkg_tiles(0u, row, MAP_COLS, 1u, row_buf);
+        if (_cpu == CGB_TYPE) {
+            for (uint8_t col = 0u; col < MAP_COLS; col++) {
+                row_buf[col] = (uint8_t)(intro_bg_map_attributes[base + (col < 20u ? col : (uint8_t)(col - 20u))]
                                          + INTRO_BG_FIRST_PALETTE);
             }
             VBK_REG = 1u;
-            set_bkg_tiles(0u, row, 20u, 1u, row_buf);
+            set_bkg_tiles(0u, row, MAP_COLS, 1u, row_buf);
             VBK_REG = 0u;
         }
     }
@@ -103,6 +194,11 @@ void intro_cut_scene(void) {
     uint8_t hurry = 0u;
     uint8_t cat_tick = 0u;
     uint8_t cat_frame = 0u;
+    uint8_t scroll_tick = 0u;
+    uint8_t scroll_px = 0u;
+    uint8_t sway_tick = 0u;
+    uint8_t sway_step = 0u;
+    uint8_t sway_cell = 0u;
 
     while (1) {
         uint8_t keys = joypad();
@@ -111,19 +207,22 @@ void intro_cut_scene(void) {
             break;
         }
 
-        uint8_t walking = 0u;
+        uint8_t walking = (lead_x < LEAD_TARGET_X || buddy_x < BUDDY_TARGET_X);
 
-        if (lead_x < LEAD_TARGET_X) {
-            uint16_t remaining = (uint16_t)(LEAD_TARGET_X - lead_x);
-            uint16_t step = (CUTSCENE_SPEED < remaining) ? CUTSCENE_SPEED : remaining;
-            lead_x = (uint16_t)(lead_x + step);
-            walking = 1u;
-        }
-        if (buddy_x < BUDDY_TARGET_X) {
-            uint16_t remaining = (uint16_t)(BUDDY_TARGET_X - buddy_x);
-            uint16_t step = (CUTSCENE_SPEED < remaining) ? CUTSCENE_SPEED : remaining;
-            buddy_x = (uint16_t)(buddy_x + step);
-            walking = 1u;
+        /* Ground speed = actor screen speed + background speed = 1 px/frame, the
+         * pace the run cycle was drawn for (no foot slide). Actors and background
+         * both advance 1 px every SCROLL_FRAMES_PER_PX frames, only while walking. */
+        if (walking && ++scroll_tick >= SCROLL_FRAMES_PER_PX) {
+            scroll_tick = 0u;
+            if (lead_x < LEAD_TARGET_X) {
+                lead_x++;
+            }
+            if (buddy_x < BUDDY_TARGET_X) {
+                buddy_x++;
+            }
+            if (scroll_px < SCROLL_MAX_PX) {
+                scroll_px++;
+            }
         }
 
         if (walking) {
@@ -160,11 +259,23 @@ void intro_cut_scene(void) {
             cat_tick = 0u;
             cat_frame ^= 1u;
         }
+        /* The cat is part of the scenery: it moves with the background (scroll_px). */
         SWITCH_ROM(BANK(cat_idle));
         move_metasprite_ex(cat_idle_metasprites[cat_frame], CAT_IDLE_TILE, CAT_PALETTE,
-                           CAT_OAM, CAT_X, CAT_Y);
+                           CAT_OAM, (uint8_t)(CAT_X - scroll_px), CAT_Y);
 
         wait_vbl_done();
+
+        /* After VBlank start: scroll register and single-cell map writes. */
+        SCX_REG = scroll_px;
+        if (++sway_tick >= SWAY_STEP_FRAMES) {
+            sway_tick = 0u;
+            sway_step++;
+        }
+        sway_update_cell(sway_cell, sway_step);
+        if (++sway_cell >= SWAY_CELLS) {
+            sway_cell = 0u;
+        }
     }
 
     if (!hurry) {
@@ -176,6 +287,15 @@ void intro_cut_scene(void) {
     }
 
     hide_actors();
+
+    /* Undo the scroll and wipe the repeated strip (cols 20-31) before the next screen. */
+    SCX_REG = 0u;
+    fill_bkg_rect(20u, 0u, MAP_COLS - 20u, 18u, text_char_tile(' '));
+    if (_cpu == CGB_TYPE) {
+        VBK_REG = 1u;
+        fill_bkg_rect(20u, 0u, MAP_COLS - 20u, 18u, 0u);
+        VBK_REG = 0u;
+    }
 
     flush_input();
     cls();
