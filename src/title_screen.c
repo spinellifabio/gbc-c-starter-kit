@@ -26,13 +26,10 @@ static void draw_blink_line(uint8_t x, uint8_t y, LangStringId id, uint8_t visib
     }
 }
 
-void title_screen(void) BANKED {
-    uint8_t frame_counter = 0u;
-    uint8_t visible = 1u;
-    WY_REG = 144u;
-    HIDE_WIN;
+/* Background colour, logo banner, name and version. Also used to restore the
+ * title after options_screen() clears the screen and changes the BG colour. */
+static void draw_title(void) {
     set_solid_bkg(BKG_COLOR_TITLE);
-    bgm_play_title_theme();
     cls();
     clear_attr_map();
 
@@ -49,6 +46,15 @@ void title_screen(void) BANKED {
 
     print_centered(g_settings.game_name, 6u);
     print_centered(g_settings.version, 7u);
+}
+
+void title_screen(void) BANKED {
+    uint8_t frame_counter = 0u;
+    uint8_t visible = 1u;
+    WY_REG = 144u;
+    HIDE_WIN;
+    bgm_play_title_theme();
+    draw_title();
 
     while (1) {
         if (++frame_counter >= 30u) {
@@ -65,6 +71,11 @@ void title_screen(void) BANKED {
         if (pressed & J_SELECT) {
             sfx_play(SFX_UI_SELECT);
             options_screen();
+            draw_title();
+            frame_counter = 0u;
+            visible = 1u;
+            draw_blink_line(4u, 11u, STR_TITLE_HINT_START_PLAY, 1u);
+            draw_blink_line(4u, 13u, STR_TITLE_HINT_SELECT_OPT, 1u);
         }
         wait_vbl_done();
     }
