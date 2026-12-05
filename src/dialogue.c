@@ -76,7 +76,7 @@ static uint8_t is_alpha_numeric(char c) {
 static uint8_t should_break_line(const char *text, uint16_t index, uint8_t row_size) {
     if (row_size >= INNER_DIALOGUE_BOX_WIDTH) return 1u;
     char c = text[index];
-    if (c == '\0') return 0u;
+    if ((c == '\0') || (c == '\n')) return 0u;
     if (is_alpha_numeric(c)) return 0u;
 
     uint8_t distance = (uint8_t)(row_size + 1u);
@@ -197,6 +197,12 @@ static void prompt_continue(void) {
     clear_dialogue_text();
 }
 
+static void put_win_str(uint8_t x, uint8_t y, const char *s) {
+    while (*s) {
+        set_win_char(x++, y, *s++);
+    }
+}
+
 uint8_t dialogue_show_yes_no(const char *question) {
     uint8_t selected = 0; // 0 = Yes, 1 = No
     uint8_t blink_timer = 0;
@@ -209,11 +215,8 @@ uint8_t dialogue_show_yes_no(const char *question) {
     clear_dialogue_text();
 
     // Position the yes/no prompt at the bottom of the dialogue box
-    set_win_char(5, 3, 'Y');
-    set_win_char(6, 3, 'E');
-    set_win_char(7, 3, 'S');
-    set_win_char(10, 3, 'N');
-    set_win_char(11, 3, 'O');
+    put_win_str(5u, 3u, lang_str(STR_YES));
+    put_win_str(10u, 3u, lang_str(STR_NO));
 
     // Initial cursor position
     set_win_char(4, 3, '>');

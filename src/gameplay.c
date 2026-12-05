@@ -17,6 +17,7 @@
 #include "game_system.h"
 #include "dialogue.h"
 #include "game_over.h"
+#include "lang.h"
 #include "npc.h"
 #include "utils.h"
 
@@ -477,7 +478,7 @@ GameplayResult gameplay_screen(void) BANKED {
     SHOW_SPRITES;
     DISPLAY_ON;
 
-    dialogue_show_text("Find the treasure!\nBut beware of hazards!");
+    dialogue_show_text(lang_str(STR_GAMEPLAY_HINT));
     wait_vbl_done(); /* ensure VRAM writes settle before loop starts */
 
     // Main game loop: logic and OAM first, then scroll/VRAM right after VBlank starts

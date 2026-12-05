@@ -42,7 +42,6 @@ uint8_t splash_wait(uint8_t frames) BANKED;
 void splash_end(const palette_color_t *pal) BANKED;
 
 /* Ready-made splashes. */
-void splash_text(LangStringId id_text, uint8_t frames) BANKED;
 void splash_game_freeze(void) BANKED;
 void splash_cappuccom(void) BANKED;
 

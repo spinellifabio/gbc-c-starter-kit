@@ -114,24 +114,8 @@ void splash_end(const palette_color_t *pal) BANKED {
     wait_vbl_done();
 }
 
-void splash_text(LangStringId id_text, uint8_t frames) BANKED {
-    palette_color_t pal[4] = {
-        BKG_COLOR_SPLASH, RGB8(140,140,140), RGB8(200,200,200), RGB8(255,255,255)
-    };
-    splash_begin(pal, 1u);
-
-    const char *text = lang_str(id_text);
-    gotoxy((uint8_t)((20u - strlen(text)) / 2u), 9u);
-    printf("%s", text);
-
-    splash_fade(pal, SPLASH_FADE_IN);
-    splash_wait(frames);
-    splash_end(pal);
-}
-
 /* The boot splashes, in order: one line each. */
 void splash_sequence(void) BANKED {
     splash_game_freeze();
     splash_cappuccom();
-    /* splash_text(STR_SPLASH_PRESENTS, 120u); */
 }

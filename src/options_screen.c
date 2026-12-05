@@ -156,8 +156,8 @@ static void draw_options(uint8_t cursor) {
     /* Build-info line: print+clip directly (no sprintf into a fixed buffer —
      * g_settings.game_name/version are unbounded const char*) so a long
      * name/version pair truncates instead of overflowing a stack buffer or
-     * wrapping past column 19. STR_OPTIONS_BUILD is "%s %s" in every
-     * language, so the space separator is safe to hardcode here. */
+     * wrapping past column 19. The name/version pair is not translated,
+     * so the space separator is hardcoded here. */
     gotoxy(OPT_ROW_X, 3u);
     uint8_t build_budget = OPT_ROW_WIDTH;
     uint8_t name_len = (uint8_t)strlen(g_settings.game_name);

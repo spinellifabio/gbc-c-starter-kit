@@ -84,6 +84,7 @@ static void draw_slot_line(uint8_t i, uint8_t cursor) {
         int_to_str(s.lives, lives_buf, 1u);
         int_to_str(s.score, score_buf, 1u);
         uint8_t p = 0u;
+        /* 'L' (lives) and 'S' (score) are language-neutral symbols, not words. */
         status_buf[p++] = 'L';
         for (uint8_t k = 0u; lives_buf[k]; k++) status_buf[p++] = lives_buf[k];
         status_buf[p++] = ' ';

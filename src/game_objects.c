@@ -4,6 +4,7 @@
 #include "game_objects.h"
 #include "game_state.h"
 #include "dialogue.h"
+#include "lang.h"
 #include "gameplay.h"
 #include "world_map.h"
 #include <string.h>
@@ -115,25 +116,25 @@ void handle_object_interaction(GameObject* obj) BANKED {
     switch (obj->type) {
         case OBJECT_TREASURE:
             if (!game_state.has_treasure) {
-                uint8_t choice = dialogue_show_yes_no("You found a treasure!\nTake it?");
+                uint8_t choice = dialogue_show_yes_no(lang_str(STR_TREASURE_ASK));
                 if (choice == DIALOGUE_RESULT_YES) {
                     game_state.has_treasure = 1;
                     obj->active = 0;
                     sfx_play(SFX_PICKUP);
-                    dialogue_show_text("You got the treasure!");
+                    dialogue_show_text(lang_str(STR_TREASURE_GOT));
                 }
             }
             break;
 
         case OBJECT_HAZARD:
             if (!game_state.encountered_hazard) {
-                uint8_t choice = dialogue_show_yes_no("Danger! Continue?");
+                uint8_t choice = dialogue_show_yes_no(lang_str(STR_HAZARD_ASK));
                 if (choice == DIALOGUE_RESULT_YES) {
                     game_state.encountered_hazard = 1;
                     if (game_lose_life() == 0) {
                         // Game over: gameplay loop will exit and screen will show
                     } else {
-                        dialogue_show_text("Ouch! Lost a life!");
+                        dialogue_show_text(lang_str(STR_HAZARD_HIT));
                     }
                 }
             }
