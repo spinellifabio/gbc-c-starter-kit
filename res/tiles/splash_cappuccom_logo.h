@@ -9,19 +9,19 @@
 #define splash_cappuccom_logo_TILE_ORIGIN 168
 #define splash_cappuccom_logo_TILE_W 8
 #define splash_cappuccom_logo_TILE_H 8
-#define splash_cappuccom_logo_WIDTH 128
-#define splash_cappuccom_logo_HEIGHT 16
-#define splash_cappuccom_logo_TILE_COUNT 29
+#define splash_cappuccom_logo_WIDTH 144
+#define splash_cappuccom_logo_HEIGHT 40
+#define splash_cappuccom_logo_TILE_COUNT 72
 #define splash_cappuccom_logo_PALETTE_COUNT 1
 #define splash_cappuccom_logo_COLORS_PER_PALETTE 4
 #define splash_cappuccom_logo_TOTAL_COLORS 4
 #define splash_cappuccom_logo_MAP_ATTRIBUTES 0
-extern const unsigned char splash_cappuccom_logo_map[32];
+extern const unsigned char splash_cappuccom_logo_map[90];
 #define splash_cappuccom_logo_map_attributes splash_cappuccom_logo_map
 
 BANKREF_EXTERN(splash_cappuccom_logo)
 
 extern const palette_color_t splash_cappuccom_logo_palettes[4];
-extern const uint8_t splash_cappuccom_logo_tiles[464];
+extern const uint8_t splash_cappuccom_logo_tiles[1152];
 
 #endif

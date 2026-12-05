@@ -20,8 +20,11 @@
  *   origins are set with -tile_origin in assets/assets.json;
  * - start with splash_begin(), end with splash_end(), wait only with
  *   splash_wait(); when it returns 1 go straight to splash_end();
- * - palettes are 4-colour arrays on the stack (WRAM), never banked const data:
- *   the helpers live in another bank.
+ * - palettes are arrays on the stack (WRAM), never banked const data: the
+ *   helpers live in another bank. 4 colours per palette, npal (1..6) given to
+ *   splash_begin(). Palette 0 -> BG slot 0, palette i -> BG slot i + 1 (slot 1
+ *   is the menu highlight). Colour 0 of palette 0 is the screen background;
+ * - OBJ palette 3 may be overwritten: splash_end() restores it.
  */
 #define SPLASH_FADE_IN      0u
 #define SPLASH_FADE_OUT     1u
@@ -29,7 +32,7 @@
 void splash_sequence(void) BANKED;
 
 /* Clean, blacked-out screen ready for drawing. */
-void splash_begin(const palette_color_t *pal) BANKED;
+void splash_begin(const palette_color_t *pal, uint8_t npal) BANKED;
 /* level 0 = full colour .. 3 = black. */
 void splash_palette(const palette_color_t *pal, uint8_t level) BANKED;
 void splash_fade(const palette_color_t *pal, uint8_t direction) BANKED;

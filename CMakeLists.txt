@@ -40,7 +40,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/palette.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/effects.c"
 )
-file(GLOB RES_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/res/**/*.c")
+file(GLOB RES_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/res/**/*.c")
 
 # === Locate tools (from GBDK_ROOT) ===
 set(LCC_DEFAULT "${GBDK_ROOT}/bin/lcc.exe")

@@ -10,18 +10,18 @@
 #define splash_freeze_logo_TILE_W 8
 #define splash_freeze_logo_TILE_H 8
 #define splash_freeze_logo_WIDTH 128
-#define splash_freeze_logo_HEIGHT 24
-#define splash_freeze_logo_TILE_COUNT 38
+#define splash_freeze_logo_HEIGHT 48
+#define splash_freeze_logo_TILE_COUNT 44
 #define splash_freeze_logo_PALETTE_COUNT 1
 #define splash_freeze_logo_COLORS_PER_PALETTE 4
 #define splash_freeze_logo_TOTAL_COLORS 4
 #define splash_freeze_logo_MAP_ATTRIBUTES 0
-extern const unsigned char splash_freeze_logo_map[48];
+extern const unsigned char splash_freeze_logo_map[96];
 #define splash_freeze_logo_map_attributes splash_freeze_logo_map
 
 BANKREF_EXTERN(splash_freeze_logo)
 
 extern const palette_color_t splash_freeze_logo_palettes[4];
-extern const uint8_t splash_freeze_logo_tiles[608];
+extern const uint8_t splash_freeze_logo_tiles[704];
 
 #endif

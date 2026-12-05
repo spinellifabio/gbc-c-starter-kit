@@ -56,52 +56,6 @@ static const palette_color_t highlight_bkg_palette[4] = {
     RGB8(255,215, 80), RGB8(200,150, 40), RGB8( 90, 60, 10), RGB8(255,255,255)
 };
 
-/* Raster wobble state (4 B WRAM). */
-static volatile uint8_t wobble_on;
-static uint8_t wobble_top;
-static uint8_t wobble_bottom;
-static uint8_t wobble_phase;
-
-/* One period of a +/-3 px sine, as SCX values. */
-static const uint8_t wobble_lut[16] = {
-    0u, 1u, 2u, 3u, 3u, 3u, 2u, 1u,
-    0u, 255u, 254u, 253u, 253u, 253u, 254u, 255u
-};
-
-/* Per-scanline work. See examples/hblank_copy for the ISR setup. */
-static void LCD_ISR(void) {
-    if (wobble_on) {
-        /* HBlank of line LY: the write takes effect on the next line. */
-        uint8_t line = (uint8_t)(LY_REG + 1u);
-        SCX_REG = (line >= wobble_top && line <= wobble_bottom)
-                      ? wobble_lut[(uint8_t)(line + wobble_phase) & 15u]
-                      : 0u;
-    }
-}
-
-void lcd_wobble_start(uint8_t top, uint8_t bottom) {
-    CRITICAL {
-        wobble_top = top;
-        wobble_bottom = bottom;
-        wobble_phase = 0u;
-        wobble_on = 1u;
-        STAT_REG |= STATF_MODE00;
-    }
-}
-
-void lcd_wobble_tick(void) {
-    wobble_phase++;
-}
-
-void lcd_wobble_stop(void) {
-    if (!wobble_on) return;
-    CRITICAL {
-        STAT_REG &= (uint8_t)~STATF_MODE00;
-        wobble_on = 0u;
-        SCX_REG = 0u;
-    }
-}
-
 #define PLAYER_OAM 20u
 
 void player_draw(uint8_t dir, uint8_t run_idx, uint8_t oam_x, uint8_t oam_y) {
@@ -115,6 +69,17 @@ void player_draw(uint8_t dir, uint8_t run_idx, uint8_t oam_x, uint8_t oam_y) {
                            player_idle_PALETTE_COUNT, PLAYER_OAM, oam_x, oam_y);
     }
     SWITCH_ROM(previous);
+}
+
+void object_palettes_load(void) {
+    uint8_t previous = CURRENT_BANK;
+    if (_cpu == CGB_TYPE) {
+        SWITCH_ROM(BANK(treasure));
+        palette_set_obj(3u, treasure_palettes);
+        SWITCH_ROM(BANK(hazard));
+        palette_set_obj(4u, hazard_palettes);
+        SWITCH_ROM(previous);
+    }
 }
 
 void game_system_init(void) {
@@ -174,22 +139,14 @@ void game_system_init(void) {
          * treasure/hazard used no palette of their own and aliased the
          * player's slots (palette bleed); cat/cutscene actors were never
          * given a palette at all. */
-        SWITCH_ROM(BANK(treasure));
-        palette_set_obj(3u, treasure_palettes);
-        SWITCH_ROM(BANK(hazard));
-        palette_set_obj(4u, hazard_palettes);
+        object_palettes_load();
         palette_set_bkg(1u, highlight_bkg_palette);
     }
 
     add_VBL(bgm_vbl_update);
     add_VBL(effects_vbl_tick);
 
-    CRITICAL {
-        LYC_REG  = 0u;
-        STAT_REG |= STATF_LYC;
-        add_LCD(LCD_ISR);
-    }
-    set_interrupts(IE_REG | VBL_IFLAG | LCD_IFLAG);
+    set_interrupts(IE_REG | VBL_IFLAG);
 
     SPRITES_8x16;
     SHOW_SPRITES;

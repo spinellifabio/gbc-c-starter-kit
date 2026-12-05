@@ -58,9 +58,9 @@
       "src": "splash/splash_cappuccom_logo.png",
       "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "168", "-b", "255"]
     },
-    "splash_cappuccom_cup": {
-      "src": "splash/splash_cappuccom_cup.png",
-      "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "200", "-b", "255"]
+    "splash_cappuccom_steam": {
+      "src": "splash/splash_cappuccom_steam.png",
+      "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "244", "-b", "255"]
     }
   }
 }
