@@ -52,7 +52,7 @@
 /* BG palette slot 1 — cursor-row highlight for menu screens (options/slot
  * select). Slot 0 is claimed per-scene by set_solid_bkg(); this is the
  * project's first use of a second BG slot. */
-static const palette_color_t highlight_bkg_palette[4] = {
+const palette_color_t g_highlight_bkg_palette[4] = {
     RGB8(255,215, 80), RGB8(200,150, 40), RGB8( 90, 60, 10), RGB8(255,255,255)
 };
 
@@ -140,7 +140,7 @@ void game_system_init(void) {
          * player's slots (palette bleed); cat/cutscene actors were never
          * given a palette at all. */
         object_palettes_load();
-        palette_set_bkg(1u, highlight_bkg_palette);
+        palette_set_bkg(1u, g_highlight_bkg_palette);
     }
 
     add_VBL(bgm_vbl_update);

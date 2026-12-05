@@ -18,7 +18,8 @@
 /* ── Background tiles ─────────────────────────────────────── */
 #define VRAM_BG_FONT               0u   /*   0- 95: font_ibm (96)           */
 #define VRAM_BG_LOGO              96u   /*  96-103: title banner            */
-#define VRAM_BG_WORLD            168u   /* 168-249: world tiles, gameplay only (82 max) */
+#define VRAM_BG_BORDER           104u   /* 104-111: dialogue box frame (8)  */
+#define VRAM_BG_WORLD           168u   /* 168-249: world tiles, gameplay only (82 max) */
 
 /* ── Sprite tiles (8x16 mode) ─────────────────────────────── */
 #define VRAM_SPR_PLAYER            0u   /*   0- 99: idle (20) + run (80)    */
