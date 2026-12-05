@@ -39,10 +39,10 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 6. Advanced Title Screen
 
-- [ ] Display game_name + version + optional logo
-- [ ] START → **Slot Selection / Continue** (see Section 7; slot menu in `src/slot_menu.c`)
-- [ ] SELECT → options menu
-- [ ] Multilanguage options working also in UI messages
+- [x] Display game_name + version + optional logo
+- [x] START → **Slot Selection / Continue** (see Section 7; slot menu in `src/slot_menu.c`)
+- [x] SELECT → options menu
+- [x] Multilanguage options working also in UI messages
 
 ## 7. Save System (3 Slots) and Game Resume
 
@@ -78,7 +78,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 - [x] Scrolling or static credits screen
 - [x] Ability to return to title or full reset
-- [ ] Global language respected also in credits
+- [x] Global language respected also in credits
 
 ## 9. Audio (BGM + SFX)
 
@@ -137,7 +137,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 10. Multilanguage
 
-- [ ] All texts: splash, title, options, dialogue, game over, credits
+- [x] All texts: splash, title, options, dialogue, game over, credits
 - [x] Real-time language switch via options menu
 - [x] Prepared for more than two languages (scalable)
 - [x] **New slot menu entries** (see Section 6) integrated in `lang.h/.c` (`STR_SLOT_*`)
@@ -147,7 +147,9 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 - [ ] Consolidate common functions (flush_input, draw_text_center, etc.)
 - [ ] Separate modules: menu, gameplay, splash, audio, settings, **save**
 - [ ] Cycle control to maintain 60 FPS
-- [ ] RAM/ROM profiling, footprint reduction where possible
+- [x] RAM/ROM profiling (`romusage` report on every ROM link)
+- [x] Bank 0 under 16 KB: screens, gameplay, save and sprite art autobanked
+- [ ] Footprint reduction where possible
 
 ## 12. Testing & Debug
 
@@ -186,6 +188,22 @@ These objectives are **additional**, useful as extra value for future games.
   - [ ] Encode results in modulated audio
   - [ ] External platform able to read score, progress, achievements
   - [ ] Minimum: success/failure, score, player name
+  - [ ] **Simple alternative: NFC sticker + manual entry (honor system)**
+    - No link between console and web: the cartridge/case carries an NFC sticker (e.g. NTAG213) holding a static, parametrized URL to the results page
+    - URL identifies game and build: `https://<host>/r?g=<game_id>&v=<version>&b=<build>` (e.g. `?g=gbcp&v=1.2.0&b=ab12`)
+      - `g` = game id (short slug, from `game_name`), `v` = `version` from `g_settings`, `b` = optional build/ROM hash (distinguishes patched ROMs)
+      - Optional `&l=<lang>` and `&d=<difficulty>` if results must be split by mode
+      - Params are fixed at flash time: one sticker per game+version; page rejects unknown `g`/`v`
+      - Same values shown on screen next to the check code, so the page can cross-check what the player types
+    - Game shows final results on the credits/win screen (score, player name, optional short check code); player reads them
+    - Player taps phone on the sticker → page opens → types the result by hand → submit
+    - Trust-based, but **check code is mandatory**: page rejects any submission without a valid code
+    - Check code = keyed hash (16-32 bit, shown as ~8 base32/hex chars) over `g|v|b|score|name`, with a secret key compiled into the ROM; page recomputes it with the same key
+      - Plain 16-bit sum is NOT enough: no key, so a cheater can compute valid codes by hand
+      - Stops casual cheating (typing a made-up score) and catches typos; also binds the result to game/version/build
+      - Limit: the key lives in the ROM, so anyone who dumps it can forge codes. Accepted; real anti-cheat would need a server-side session, out of scope
+      - Mitigations if needed: one code per run (include `seed`/`play_count`), page rejects duplicate codes, rotate key per version
+    - Cost: zero firmware work beyond a results screen; no audio encoding, no extra hardware on the GBC
 
 - [ ] **Extra Visual / Gameplay**
   - [ ] Advanced mini visual effects (shake, fade, parallax scroll)
@@ -203,9 +221,9 @@ Tracks which visual assets still need custom artwork to replace placeholders.
 |------------|---------|--------|-------|
 | `res/sprites/player_idle.h` | Player standing (4 dirs) | Placeholder | Replace with final character art |
 | `res/sprites/player_run.h` | Player walking (4 dirs × 6 frames) | Placeholder | Replace with final character art |
-| `res/sprites/cat_idle.h` | Cat NPC (idle + sprint AI) | Placeholder (copy of player_idle) | Replace with 16×16 cat sprite (2+ frames) |
-| `res/sprites/cutscene_player.h` | Player in cutscenes | Placeholder (copy of player_idle) | Replace with cutscene-specific player art |
-| `res/sprites/cutscene_npc.h` | NPC in cutscenes | Placeholder (copy of player_idle) | Replace with cutscene-specific NPC art |
+| `res/sprites/cat_idle.h` | Cat NPC (idle + sprint AI), intro cutscene | Done (grey tabby, 2 frames) | Walk/sprint frames still missing |
+| `res/sprites/woman.h` | Woman in the intro cutscene | Done (idle front + 6 run frames, from Modern Interiors `Amelia`) | Free pack license is non-commercial |
+| `assets/sprites/Alex_*` | Man in the intro cutscene | Reused as is | Palette aligned with the shared palette |
 
 > All sprites: 16×16 px, 8×16 OAM mode, up to 4 CGB palettes. Use `png2asset` to regenerate `.h`/`.c` from source PNG.
 
@@ -215,17 +233,17 @@ Tracks which visual assets still need custom artwork to replace placeholders.
  20- 99 : player_run        (80 tiles)
 100-103 : obj_treasure       (4 tiles)
 104-107 : obj_hazard         (4 tiles)
-108-127 : cat_idle          (20 tiles, placeholder)
-128-147 : cutscene_player   (20 tiles, placeholder)
-148-167 : cutscene_npc      (20 tiles, placeholder)
+108-115 : cat_idle           (8 tiles)
+128-157 : woman             (30 tiles)
 ```
-168 of 256 VRAM sprite tiles used. 88 tiles free (indices 168–255) — managed by `sprite_alloc` via `TileAlloc` ref-count table (`SPRITE_FIRST_FREE_TILE = 168`).
+152 of 256 VRAM sprite tiles used. 88 tiles free (indices 168–255) — managed by `sprite_alloc` via `TileAlloc` ref-count table (`SPRITE_FIRST_FREE_TILE = 168`).
 
 ### Background / Tileset Assets
 
 | Asset | Used by | Status | Notes |
 |-------|---------|--------|-------|
-| `res/tiles/tileset.*` | Gameplay world map (water/sand/grass) | Placeholder | Replace with final tileset |
+| `res/maps/world_data.inc` | Gameplay island, 32x32 cells (generated by `tools/build_world.py` from `assets/tileset/NEW Overworld`) | Done | 82 of 82 tiles in 168-249 (gameplay only), BG palette slots 2-7, animated waves (water tiles + foam colour), per-cell solid/slow flags |
+| `res/tiles/intro_bg.*` | Intro cutscene (trees, house, path, grass; tiles from `assets/tileset/NEW Overworld`) | Done | 75 tiles in boot scratch 168+, BG palette slots 2-6 |
 | *(missing)* | Splash screen | Placeholder (solid black) | Replace with dedicated art when ready |
 | *(missing)* | Title screen logo/background | Placeholder (solid black) | Logo/tilemap art needed; high priority |
 | *(missing)* | Options screen background | Placeholder (solid black) | Optional decorative art |
@@ -235,7 +253,7 @@ Tracks which visual assets still need custom artwork to replace placeholders.
 ### Asset Priority Order
 
 1. **`cat_idle`** — unlock real cat NPC visuals
-2. **`cutscene_player` / `cutscene_npc`** — differentiate cutscene characters from gameplay sprites
+2. ~~`cutscene_player` / `cutscene_npc`~~ — replaced by `woman` + Alex in the intro
 3. **Title screen logo** — first thing player sees; high visual impact
 4. **`player_idle` / `player_run`** — character defines visual identity
 5. **`tileset`** — world look defines game feel

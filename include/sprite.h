@@ -1,6 +1,7 @@
 #ifndef SPRITE_H
 #define SPRITE_H
 
+#include "vram_layout.h"
 #include <gb/gb.h>
 #include <stdint.h>
 
@@ -24,7 +25,7 @@
  *  20- 99: player_run  (80)     104-107: obj_hazard   (4)
  * 108-127: cat_idle (20)        128-167: cutscene placeholders (40)
  */
-#define SPRITE_FIRST_FREE_TILE  168u
+#define SPRITE_FIRST_FREE_TILE  VRAM_SPR_DYNAMIC
 
 /* ── Tile allocation table ─────────────────────────────────────────────── */
 #define MAX_TILE_ALLOCS     16u   /* distinct graphics the manager can track */

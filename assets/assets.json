@@ -11,12 +11,56 @@
       "frame": [16, 32],
       "pivot": [8, 32],
       "hitbox": [16, 32]
+    },
+    "woman": {
+      "src": "sprites/woman_16x16.png",
+      "frame": [16, 32],
+      "pivot": [8, 24],
+      "hitbox": [16, 24]
+    },
+    "cat_idle": {
+      "src": "sprites/cat_tabby_16x16.png",
+      "frame": [16, 16],
+      "pivot": [8, 16],
+      "hitbox": [16, 16],
+      "flags": ["-keep_duplicate_tiles"]
+    },
+    "splash_particles": {
+      "src": "splash/splash_particles.png",
+      "frame": [8, 16],
+      "flags": ["-noflip", "-keep_palette_order"]
+    },
+    "treasure": {
+      "src": "sprites/treasure_16x16.png",
+      "frame": [16, 16],
+      "pivot": [0, 0],
+      "hitbox": [16, 16],
+      "flags": ["-keep_duplicate_tiles", "-noflip"]
+    },
+    "hazard": {
+      "src": "sprites/hazard_16x16.png",
+      "frame": [16, 16],
+      "pivot": [0, 0],
+      "hitbox": [16, 16],
+      "flags": ["-keep_duplicate_tiles", "-noflip"]
     }
   },
   "tilesets": {
-    "tileset": {
-      "src": "tileset/tileset_temp.png",
-      "flags": ["-map", "-use_map_attributes", "-noflip"]
+    "intro_bg": {
+      "src": "intro/intro_bg.png",
+      "flags": ["-map", "-use_map_attributes", "-noflip", "-tile_origin", "168", "-b", "255"]
+    },
+    "splash_freeze_logo": {
+      "src": "splash/splash_freeze_logo.png",
+      "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "168", "-b", "255"]
+    },
+    "splash_cappuccom_logo": {
+      "src": "splash/splash_cappuccom_logo.png",
+      "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "168", "-b", "255"]
+    },
+    "splash_cappuccom_steam": {
+      "src": "splash/splash_cappuccom_steam.png",
+      "flags": ["-map", "-noflip", "-keep_palette_order", "-tile_origin", "244", "-b", "255"]
     }
   }
 }

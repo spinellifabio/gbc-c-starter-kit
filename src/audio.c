@@ -31,6 +31,12 @@ static const SfxPreset sfx_table[SFX_COUNT] = {
     { 0xC0u, 0xA1u, 0xDDu, 0x87u },
     /* SFX_ERROR:     G2, 50% duty, vol 8, slow decay (7 steps) — low buzz */
     { 0x80u, 0x87u, 0x9Eu, 0x86u },
+    /* SFX_STAR:      A5, 12.5% duty, vol 9, long shimmer */
+    { 0x00u, 0x97u, 0xDDu, 0x87u },
+    /* SFX_CRACK:     very low, 12.5% duty, vol 15, fast decay — sharp snap */
+    { 0x00u, 0xF1u, 0x00u, 0x84u },
+    /* SFX_DING:      A5, 50% duty, vol 12, slow decay — cup ding */
+    { 0x80u, 0xC4u, 0xDDu, 0x87u },
 };
 
 void audio_init(void) {

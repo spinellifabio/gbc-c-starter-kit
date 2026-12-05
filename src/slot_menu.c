@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gbdk/console.h>
 
@@ -66,14 +68,13 @@ static void draw_slot_line(uint8_t i, uint8_t cursor) {
     SaveSlot s;
     SaveStatus status = save_slot_read(i, &s);
     uint8_t row = (uint8_t)(SLOT_ROW0 + i * SLOT_ROW_STEP);
-    const char *label = lang_str(STR_SLOT_LABEL);
 
     clear_row(row);
     gotoxy(2u, row);
-    printf("%c %s %d ", (i == cursor) ? '>' : ' ', label, (int)(i + 1u));
+    printf("%c %d ", (char)((i == cursor) ? '>' : ' '), (int)(i + 1u));
 
-    uint8_t prefix_len = (uint8_t)(3u + strlen(label) + 3u); /* "> "+label+" N " */
-    uint8_t budget = (prefix_len < 16u) ? (uint8_t)(16u - prefix_len) : 0u;
+    /* 16 cols minus "> N "; the widest status, "L9 N S65535", is 11. */
+    uint8_t budget = 12u;
 
     char status_buf[16];
     switch (status) {
@@ -83,6 +84,7 @@ static void draw_slot_line(uint8_t i, uint8_t cursor) {
         int_to_str(s.lives, lives_buf, 1u);
         int_to_str(s.score, score_buf, 1u);
         uint8_t p = 0u;
+        /* 'L' (lives) and 'S' (score) are language-neutral symbols, not words. */
         status_buf[p++] = 'L';
         for (uint8_t k = 0u; lives_buf[k]; k++) status_buf[p++] = lives_buf[k];
         status_buf[p++] = ' ';
@@ -109,7 +111,7 @@ static void draw_slot_line(uint8_t i, uint8_t cursor) {
 static void draw_cursor(uint8_t i, uint8_t cursor) {
     uint8_t row = (uint8_t)(SLOT_ROW0 + i * SLOT_ROW_STEP);
     gotoxy(2u, row);
-    printf("%c", (i == cursor) ? '>' : ' ');
+    printf("%c", (char)((i == cursor) ? '>' : ' '));
     bg_row_highlight(row, 2u, 16u, (i == cursor) ? 1u : 0u);
 }
 
@@ -148,7 +150,7 @@ static void draw_actions(uint8_t cursor) {
         uint8_t row = (uint8_t)(ACTION_ROW0 + a);
         clear_row(row);
         gotoxy(4u, row);
-        printf("%c %s", (a == cursor) ? '>' : ' ', lang_str(ACTION_LABELS[a]));
+        printf("%c %s", (char)((a == cursor) ? '>' : ' '), lang_str(ACTION_LABELS[a]));
         bg_row_highlight(row, 2u, 16u, (a == cursor) ? 1u : 0u);
     }
 }
@@ -204,7 +206,7 @@ static uint8_t handle_valid_slot(uint8_t i) {
     }
 }
 
-SlotChoice slot_menu(void) {
+SlotChoice slot_menu(void) BANKED {
     SlotChoice choice;
     uint8_t cursor = 0u;
 

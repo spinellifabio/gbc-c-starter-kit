@@ -11,9 +11,7 @@ typedef enum {
 } Language;
 
 typedef enum {
-    /* Splash / Intro */
-    STR_SPLASH_STUDIO,          /* "OPENAI GAMES" / "OPENAI GAMES" */
-    STR_SPLASH_PRESENTS,        /* "PRESENTS" / "PRESENTA" */
+    /* Intro */
     STR_INTRO_HURRY,            /* "In a hurry, huh?" / "Hai fretta, eh?" */
 
     /* Title */
@@ -22,7 +20,6 @@ typedef enum {
 
     /* Options: header & footer */
     STR_OPTIONS_TITLE,          /* "OPTIONS" / "OPZIONI" */
-    STR_OPTIONS_BUILD,          /* "%s %s" (formatted: game_name + version) */
     STR_OPTIONS_FOOTER_BACK,    /* "PRESS B TO RETURN" / "PREMI B PER TORNARE" */
 
     /* Option item labels */
@@ -44,12 +41,19 @@ typedef enum {
     STR_VAL_LANG_IT,            /* "IT" / "IT" */
 
     /* Gameplay */
-    STR_GAMEPLAY_START,         /* "GAMEPLAY START" / "GAMEPLAY AVVIO" */
+    STR_GAMEPLAY_HINT,          /* intro dialogue (2 lines, '\n' separated) */
+    STR_TREASURE_ASK,           /* "You found a treasure!\nTake it?" / "Tesoro trovato!\nLo prendi?" */
+    STR_TREASURE_GOT,           /* "You got the treasure!" / "Tesoro preso!" */
+    STR_HAZARD_ASK,             /* "Danger! Continue?" / "Pericolo! Vai?" */
+    STR_HAZARD_HIT,             /* "Ouch! Lost a life!" / "Ahi! Vita persa!" */
+    STR_YES,                    /* "YES" / "SI" (yes/no prompt, cols 5..) */
+    STR_NO,                     /* "NO" / "NO" (cols 10..) */
 
-    /* Game Over */
+    /* Game Over (order matches GameOverReason, see game_over.c) */
     STR_GAMEOVER_TITLE,         /* "GAME OVER" / "GAME OVER" */
-    STR_GAMEOVER_REASON_HOLE,   /* "FELL INTO A HOLE" / "CADUTO IN UNA BUCA" */
-    STR_GAMEOVER_REASON_ENEMY,  /* "DEFEATED BY ENEMY" / "SCONFITTO DAL NEMICO" */
+    STR_GAMEOVER_TIME_UP,       /* "TIME'S UP!" / "TEMPO FINITO!" */
+    STR_GAMEOVER_LIVES,         /* "NO MORE LIVES" / "VITE FINITE" */
+    STR_GAMEOVER_CAUGHT,        /* "CAUGHT!" / "PRESO!" */
 
     /* Win Screen */
     STR_WIN_TITLE,              /* "YOU WIN!" / "HAI VINTO!" */
@@ -63,7 +67,6 @@ typedef enum {
 
     /* Save / Slot menu */
     STR_SLOT_TITLE,             /* "SLOT SELECT" / "SELEZIONA SLOT" */
-    STR_SLOT_LABEL,             /* "SLOT" / "SLOT" */
     STR_SLOT_EMPTY,             /* "EMPTY" / "VUOTO" */
     STR_SLOT_CORRUPTED,         /* "CORRUPTED" / "CORROTTO" */
     STR_SLOT_NEW,               /* "NEW GAME" / "NUOVA PARTITA" */

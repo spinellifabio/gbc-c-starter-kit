@@ -34,6 +34,9 @@ uint8_t palette_alloc_obj(const palette_color_t* colors);
 /* Release a slot for reuse. kind = PALETTE_KIND_BKG or PALETTE_KIND_OBJ. */
 void palette_free(uint8_t kind, uint8_t slot);
 
+/* BG slot 1 default (menu cursor highlight); dialogue borrows the slot and restores it. */
+extern const palette_color_t g_highlight_bkg_palette[4];
+
 /* Set BGP/OBP0/OBP1 to standard grayscale (DMG fallback). */
 void palette_dmg_grayscale(void);
 

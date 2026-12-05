@@ -13,12 +13,12 @@
 /*
  * BG tile-data partition (BG tile space is separate from sprite tile space).
  *
- * FONT_OFFSET = 128 (world_defs.h).  Tiles 128-255 are occupied by font and
- * the decorative tileset loaded in game_system_init().  Background content
- * tiles must live in 0-127 so they never overwrite the UI/font tiles — FR-006.
+ * See vram_layout.h. Content must stay below tile 128 (sprites own the rest).
+ * Warning: bg_load() writes from tile 0, where the font lives; it has no caller
+ * today and needs a map offset before it gets one.
  */
 #define BG_CONTENT_TILE_START 0u
-#define BG_CONTENT_TILE_LIMIT 128u   /* exclusive upper bound; matches FONT_OFFSET */
+#define BG_CONTENT_TILE_LIMIT 128u   /* exclusive upper bound */
 
 /* Background scrolling modes */
 typedef enum {

@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gbdk/console.h>
 
@@ -98,7 +100,7 @@ static void draw_option_line(uint8_t i, uint8_t cursor) {
      * leaves a stale tail from a longer previous one. */
     fill_bkg_rect(OPT_ROW_X, row, OPT_ROW_WIDTH, 1u, text_char_tile(' '));
     gotoxy(OPT_ROW_X, row);
-    printf("%c", (i == cursor) ? '>' : ' ');
+    printf("%c", (char)((i == cursor) ? '>' : ' '));
 
     char value[10];
     switch (i) {
@@ -154,8 +156,8 @@ static void draw_options(uint8_t cursor) {
     /* Build-info line: print+clip directly (no sprintf into a fixed buffer —
      * g_settings.game_name/version are unbounded const char*) so a long
      * name/version pair truncates instead of overflowing a stack buffer or
-     * wrapping past column 19. STR_OPTIONS_BUILD is "%s %s" in every
-     * language, so the space separator is safe to hardcode here. */
+     * wrapping past column 19. The name/version pair is not translated,
+     * so the space separator is hardcoded here. */
     gotoxy(OPT_ROW_X, 3u);
     uint8_t build_budget = OPT_ROW_WIDTH;
     uint8_t name_len = (uint8_t)strlen(g_settings.game_name);
@@ -177,7 +179,7 @@ static void draw_options(uint8_t cursor) {
     print_clipped(lang_str(STR_OPTIONS_FOOTER_BACK), OPT_ROW_WIDTH);
 }
 
-void options_screen(void) {
+void options_screen(void) BANKED {
     uint8_t cursor = 0u;
     bgm_pause();
     WY_REG = 144u;

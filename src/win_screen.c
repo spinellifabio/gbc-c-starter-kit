@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <stdio.h>
 
@@ -5,12 +7,13 @@
 #include "win_screen.h"
 #include "lang.h"
 
-void show_win_screen(uint16_t score, WinReason reason) {
+void show_win_screen(uint16_t score, WinReason reason) BANKED {
     (void)reason;  /* Currently only one win reason, but extensible for future */
 
     /* Initialize clean scene (disable LCD, hide sprites, clear VRAM, reset palettes) */
     scene_init_clean();
     set_solid_bkg(BKG_COLOR_WIN);
+    fade_to_black(1u); /* draw unseen, fade in below */
 
     /* Display win title centered vertically at row 8 */
     print_centered(lang_str(STR_WIN_TITLE), 8u);

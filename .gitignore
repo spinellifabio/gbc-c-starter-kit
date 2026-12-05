@@ -44,11 +44,12 @@ __pycache__/
 # recreate: New-Item -ItemType SymbolicLink CLAUDE.md -Target CONTRIBUTING.md
 /CLAUDE.md
 
-# === Claude Code: local tooling, only the project-owned skill is shared ===
+# === Claude Code: local tooling, only the project-owned skills are shared ===
 /.claude/*
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/gbc-assets/
+!/.claude/skills/gbc-dev/
 
 # === Spec Kit: track only the constitution; the rest comes from the Specify CLI ===
 /.specify/*

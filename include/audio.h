@@ -10,6 +10,9 @@ typedef enum {
     SFX_STEP      = 3,
     SFX_PICKUP    = 4,
     SFX_ERROR     = 5,
+    SFX_STAR      = 6,
+    SFX_CRACK     = 7,
+    SFX_DING      = 8,
     SFX_COUNT
 } SfxId;
 

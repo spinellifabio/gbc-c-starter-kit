@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(gbc-c-starter-kit VERSION 0.1.0 LANGUAGES NONE)
+project(gbc-c-starter-kit VERSION 0.1.1 LANGUAGES NONE)
 
 # === Paths ===
 set(ROM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/rom")
@@ -27,6 +27,8 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/utils.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/intro.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/splash.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/splash_freeze.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/splash_cappuccom.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/title_screen.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/options_screen.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/credits.c"
@@ -38,7 +40,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/palette.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/effects.c"
 )
-file(GLOB RES_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/res/**/*.c")
+file(GLOB RES_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/res/**/*.c")
 
 # === Locate tools (from GBDK_ROOT) ===
 set(LCC_DEFAULT "${GBDK_ROOT}/bin/lcc.exe")
@@ -79,6 +81,7 @@ list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/include)
 list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/res/sprites)
 list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/res/tiles)
 list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/res/music)
+list(APPEND LCC_FLAGS -I${CMAKE_CURRENT_SOURCE_DIR}/res/maps)
 
 # --- ROM banking ---
 list(APPEND LCC_FLAGS -Wm-yo8)   # 8 ROM banks = 128 KB
@@ -87,7 +90,10 @@ list(APPEND LCC_FLAGS -Wm-yo8)   # 8 ROM banks = 128 KB
 # list(APPEND LCC_FLAGS -Wm-yo64)  # 64 ROM banks = 1 MB
 # list(APPEND LCC_FLAGS -Wm-yo128) # 128 ROM banks = 2 MB
 list(APPEND LCC_FLAGS -Wm-yc)        # GameBoy Color compatible header
-list(APPEND LCC_FLAGS -Wm-yt0x1B)    # makebin: cart type 0x1B = MBC5 + RAM + BATTERY
+list(APPEND LCC_FLAGS -Wl-yt0x1B)    # cart type 0x1B = MBC5 + RAM + BATTERY (linker flag, needed for banking)
+# Autobanking for files with `#pragma bank 255`. Unbanked code (ROM_0) must stay under
+# 16 KB, or banked data overlaps it (romusage fails the build).
+list(APPEND LCC_FLAGS -autobank -Wl-j)
 list(APPEND LCC_FLAGS -Wm-ya1)       # makebin: 1 RAM bank = 8 KB battery-backed SRAM
 list(APPEND LCC_FLAGS -Wl-m)         # lkgb: emit .map file for WRAM budget inspection (T027)
 
@@ -95,7 +101,11 @@ list(APPEND LCC_FLAGS -Wl-m)         # lkgb: emit .map file for WRAM budget insp
 add_custom_command(
   OUTPUT "${ROM_PATH}"
   COMMAND "${LCC}" ${LCC_FLAGS} -o "${ROM_PATH}" ${SRC_FILES} ${RES_SOURCES}
+  # ROM/WRAM budget report; fails the build on area overlap or overflow
+  COMMAND "${GBDK_ROOT}/bin/romusage.exe" "${ROM_DIR}/${PROJECT_NAME}.map" -g -sC -E -R
   DEPENDS ${SRC_FILES} ${RES_SOURCES}
+          "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_data.inc"
+          "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_map.h"
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   COMMENT "Building ${ROM_NAME} with ${LCC}"
   VERBATIM
@@ -108,9 +118,10 @@ set(TEST_DIR "${CMAKE_BINARY_DIR}/test")
 set(TEST_save_SRCS  src/save.c src/game_state.c src/game_settings.c src/lang.c)
 set(TEST_utils_SRCS src/utils.c)
 set(TEST_world_SRCS src/game_objects.c src/npc.c src/lang.c src/game_state.c)
+set(TEST_bank_SRCS  tests/rom/bank_data.c tests/rom/bank_data2.c)
 file(MAKE_DIRECTORY "${TEST_DIR}")
 set(TEST_ROMS "")
-foreach(t save utils world)
+foreach(t save utils world bank)
   set(srcs "${CMAKE_CURRENT_SOURCE_DIR}/tests/rom/test_${t}.c")
   foreach(f ${TEST_${t}_SRCS})
     list(APPEND srcs "${CMAKE_CURRENT_SOURCE_DIR}/${f}")
@@ -119,6 +130,7 @@ foreach(t save utils world)
     OUTPUT "${TEST_DIR}/test_${t}.gbc"
     COMMAND "${LCC}" ${LCC_FLAGS} -I${CMAKE_CURRENT_SOURCE_DIR}/tests/rom -o "${TEST_DIR}/test_${t}.gbc" ${srcs}
     DEPENDS ${srcs} "${CMAKE_CURRENT_SOURCE_DIR}/tests/rom/harness.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_map.h"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     COMMENT "Building test_${t}.gbc"
     VERBATIM

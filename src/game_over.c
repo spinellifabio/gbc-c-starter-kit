@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <stdio.h>
 #include "game_over.h"
@@ -5,22 +7,22 @@
 #include "utils.h"
 #include "lang.h"
 
-// Game over messages (will be moved to language system later)
-static const char game_over_messages[][14] = {  // Longest string is 13 chars + null
-    "GAME OVER",     // GAME_OVER_DEFAULT
-    "TIME'S UP!",    // GAME_OVER_TIME_UP
-    "NO MORE LIVES", // GAME_OVER_LIFE_LOST
-    "CAUGHT!"        // GAME_OVER_CAUGHT
+/* Indexed by GameOverReason. */
+static const LangStringId REASON_STR[GAME_OVER_COUNT] = {
+    STR_GAMEOVER_TITLE,     /* GAME_OVER_DEFAULT */
+    STR_GAMEOVER_TIME_UP,   /* GAME_OVER_TIME_UP */
+    STR_GAMEOVER_LIVES,     /* GAME_OVER_LIFE_LOST */
+    STR_GAMEOVER_CAUGHT     /* GAME_OVER_CAUGHT */
 };
 
-void show_game_over_screen(GameOverReason reason, uint16_t score) {
+void show_game_over_screen(GameOverReason reason, uint16_t score) BANKED {
     /* Initialize clean scene (disable LCD, hide sprites, clear VRAM, reset palettes) */
     scene_init_clean();
     set_solid_bkg(BKG_COLOR_GAMEOVER);
+    fade_to_black(1u); /* draw unseen, fade in below */
 
     /* Display game over title centered vertically at row 8 */
-    const char *message = game_over_messages[reason];
-    print_centered(message, 8u);
+    print_centered(lang_str(REASON_STR[reason]), 8u);
 
     /* Display score if not zero */
     if (score > 0u) {

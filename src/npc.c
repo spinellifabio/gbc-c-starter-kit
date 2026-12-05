@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include "npc.h"
 #include <gb/gb.h>
 #include <gb/cgb.h>
@@ -5,12 +7,14 @@
 #include "dialogue.h"
 #include "lang.h"
 #include "game_objects.h"
+#include "gameplay.h"
+#include "world_map.h"
 
 static Npc npcs[MAX_NPCS];
 
 /* Initialize one NPC slot. Returns 1 on success, 0 if index out of range. */
-uint8_t npc_init(uint8_t idx, uint8_t x, uint8_t y,
-                 uint8_t sprite_tile_base, uint8_t palette, uint8_t dialogue_id) {
+uint8_t npc_init(uint8_t idx, uint16_t x, uint16_t y,
+                 uint8_t sprite_tile_base, uint8_t palette, uint8_t dialogue_id) BANKED {
     if (idx >= MAX_NPCS) return 0u;
     npcs[idx].x                = x;
     npcs[idx].y                = y;
@@ -24,7 +28,7 @@ uint8_t npc_init(uint8_t idx, uint8_t x, uint8_t y,
 }
 
 /* Zero array then seed world NPCs. Call once from reset_gameplay(). */
-void npc_init_all(void) {
+void npc_init_all(void) BANKED {
     uint8_t i;
     for (i = 0u; i < MAX_NPCS; i++) {
         npcs[i].active = 0u;
@@ -33,15 +37,21 @@ void npc_init_all(void) {
      * own tiles, so it also uses player_idle's own OBJ palette slot 0 — not
      * a bug: matching graphic, matching palette. (All 8 OBJ slots are
      * otherwise assigned; see data-model.md E4.) */
-    npc_init(0u, 120u,  60u, 0u,           0u, (uint8_t)STR_NPC_GREETING);
+    npc_init(0u, WORLD_NPC_X, WORLD_NPC_Y, 0u, 0u, (uint8_t)STR_NPC_GREETING);
 
     /* Slot 1: cat NPC — OBJ palette slot 5 (cat_idle_palettes, game_system.c) */
-    npc_init(1u,  50u, 120u, CAT_IDLE_TILE, 5u, (uint8_t)STR_NPC_CAT_MEOW);
+    npc_init(1u, WORLD_CAT_X, WORLD_CAT_Y, CAT_IDLE_TILE, 5u, (uint8_t)STR_NPC_CAT_MEOW);
     npcs[1].npc_type = NPC_TYPE_CAT;
 }
 
+/* Cat footprint (feet and lower body corners) must stay on non-solid terrain. */
+static uint8_t cat_blocked(uint16_t x, uint16_t y) {
+    return gameplay_cell_solid(x + 1u, y + 9u) || gameplay_cell_solid(x + 14u, y + 9u) ||
+           gameplay_cell_solid(x + 1u, y + 15u) || gameplay_cell_solid(x + 14u, y + 15u);
+}
+
 /* 2-frame idle toggle every 30 frames (~0.5 s at 60 Hz) */
-void npc_update(uint8_t idx) {
+void npc_update(uint8_t idx) BANKED {
     if (idx >= MAX_NPCS || !npcs[idx].active) return;
     npcs[idx].anim_timer++;
     if (npcs[idx].anim_timer >= 30u) {
@@ -62,12 +72,16 @@ void npc_update(uint8_t idx) {
                 npcs[idx].ai_dir   = (npcs[idx].ai_dir + 1u) & 3u;
             }
         } else {
-            uint8_t nx = npcs[idx].x;
-            uint8_t ny = npcs[idx].y;
-            if      (npcs[idx].ai_dir == 0u && nx < 240u) nx++;
-            else if (npcs[idx].ai_dir == 1u && nx >   8u) nx--;
-            else if (npcs[idx].ai_dir == 2u && ny >   8u) ny--;
-            else if (npcs[idx].ai_dir == 3u && ny < 200u) ny++;
+            uint16_t nx = npcs[idx].x;
+            uint16_t ny = npcs[idx].y;
+            if      (npcs[idx].ai_dir == 0u) nx++;
+            else if (npcs[idx].ai_dir == 1u) nx--;
+            else if (npcs[idx].ai_dir == 2u) ny--;
+            else                             ny++;
+            if (cat_blocked(nx, ny)) {
+                nx = npcs[idx].x;
+                ny = npcs[idx].y;
+            }
             npcs[idx].x = nx;
             npcs[idx].y = ny;
             if (npcs[idx].ai_timer >= 20u) {
@@ -79,7 +93,7 @@ void npc_update(uint8_t idx) {
 }
 
 /* Full 16x16 render. OAM base = NPC_OAM_BASE + (idx * 2). */
-void npc_draw(uint8_t idx, uint16_t cam_x, uint16_t cam_y) {
+void npc_draw(uint8_t idx, uint16_t cam_x, uint16_t cam_y) BANKED {
     uint8_t oam;
     int16_t sx, sy;
     uint8_t dx, dy, t, p;
@@ -96,15 +110,15 @@ void npc_draw(uint8_t idx, uint16_t cam_x, uint16_t cam_y) {
     sx = (int16_t)npcs[idx].x - (int16_t)cam_x;
     sy = (int16_t)npcs[idx].y - (int16_t)cam_y;
 
-    if (sx < -8 || sx > (SCREENWIDTH + 8) ||
-        sy < -16 || sy > (SCREENHEIGHT + 16)) {
+    if (sx < -16 || sx > SCREENWIDTH ||
+        sy < -16 || sy > SCREENHEIGHT) {
         move_sprite(oam + 0u, 0u, 0u);
         move_sprite(oam + 1u, 0u, 0u);
         return;
     }
 
-    dx = (uint8_t)sx;
-    dy = (uint8_t)sy;
+    dx = (uint8_t)(sx + 8);   /* OAM coordinates are screen position + (8, 16) */
+    dy = (uint8_t)(sy + 16);
     t  = npcs[idx].sprite_tile;
     p  = npcs[idx].palette;
 
@@ -123,31 +137,31 @@ void npc_draw(uint8_t idx, uint16_t cam_x, uint16_t cam_y) {
 }
 
 /* AABB collision: NPC hitbox 16x16 */
-uint8_t npc_check_collision(uint8_t idx, uint8_t px, uint8_t py, uint8_t pw, uint8_t ph) {
+uint8_t npc_check_collision(uint8_t idx, uint16_t px, uint16_t py, uint8_t pw, uint8_t ph) BANKED {
     if (idx >= MAX_NPCS || !npcs[idx].active) return 0u;
     return (px + pw > npcs[idx].x && px < npcs[idx].x + 16u &&
             py + ph > npcs[idx].y && py < npcs[idx].y + 16u) ? 1u : 0u;
 }
 
-void npc_interact(uint8_t idx) {
+void npc_interact(uint8_t idx) BANKED {
     if (idx >= MAX_NPCS || !npcs[idx].active) return;
     dialogue_show_text(lang_str((LangStringId)npcs[idx].dialogue_id));
 }
 
 /* --- Bulk helpers --- */
 
-void npc_update_all(void) {
+void npc_update_all(void) BANKED {
     uint8_t i;
     for (i = 0u; i < MAX_NPCS; i++) npc_update(i);
 }
 
-void npc_draw_all(uint16_t cam_x, uint16_t cam_y) {
+void npc_draw_all(uint16_t cam_x, uint16_t cam_y) BANKED {
     uint8_t i;
     for (i = 0u; i < MAX_NPCS; i++) npc_draw(i, cam_x, cam_y);
 }
 
 /* Returns 1 if any active NPC's AABB overlaps the given rect */
-uint8_t npc_solid_at(uint8_t px, uint8_t py, uint8_t pw, uint8_t ph) {
+uint8_t npc_solid_at(uint16_t px, uint16_t py, uint8_t pw, uint8_t ph) BANKED {
     uint8_t i;
     for (i = 0u; i < MAX_NPCS; i++) {
         if (npc_check_collision(i, px, py, pw, ph)) return 1u;

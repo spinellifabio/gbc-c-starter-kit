@@ -44,43 +44,43 @@ typedef struct {
  * @brief Probe SRAM once at boot. Safe to call before any save use.
  *        Leaves SRAM disabled afterward.
  */
-void save_init(void);
+void save_init(void) BANKED;
 
 /**
  * @brief Returns the status of slot i without copying the body.
  */
-SaveStatus save_slot_status(uint8_t i);
+SaveStatus save_slot_status(uint8_t i) BANKED;
 
 /**
  * @brief Read slot i into *out. Returns SAVE_VALID/EMPTY/CORRUPTED.
  *        *out is only meaningful when SAVE_VALID.
  */
-SaveStatus save_slot_read(uint8_t i, SaveSlot *out);
+SaveStatus save_slot_read(uint8_t i, SaveSlot *out) BANKED;
 
 /**
  * @brief Stamp magic/version/slot_id, compute checksum, and write to SRAM.
  *        Returns 1 on success, 0 if i out of range.
  */
-uint8_t save_slot_write(uint8_t i, SaveSlot *in);
+uint8_t save_slot_write(uint8_t i, SaveSlot *in) BANKED;
 
 /**
  * @brief Zero slot i in SRAM (→ SAVE_EMPTY).
  */
-void save_slot_erase(uint8_t i);
+void save_slot_erase(uint8_t i) BANKED;
 
 /**
  * @brief Populate *out from current g_settings + game_state.
  */
-void save_from_state(SaveSlot *out, uint8_t slot_id);
+void save_from_state(SaveSlot *out, uint8_t slot_id) BANKED;
 
 /**
  * @brief Apply a slot's fields to g_settings + game_state (and active language).
  */
-void save_to_state(const SaveSlot *in);
+void save_to_state(const SaveSlot *in) BANKED;
 
 /**
  * @brief Snapshot current state into slot i and persist it.
  */
-void save_autosave(uint8_t i);
+void save_autosave(uint8_t i) BANKED;
 
 #endif /* SAVE_H */
