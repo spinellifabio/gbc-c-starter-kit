@@ -53,7 +53,7 @@ void title_screen(void) BANKED {
     uint8_t visible = 1u;
     WY_REG = 144u;
     HIDE_WIN;
-    bgm_play_title_theme();
+    bgm_play(BGM_TITLE);
     draw_title();
 
     while (1) {
@@ -79,7 +79,7 @@ void title_screen(void) BANKED {
         }
         wait_vbl_done();
     }
-    bgm_stop();
+    bgm_fade_out(30u);  /* non-blocking, fades over the slot menu */
     flush_input();
     cls();
     clear_attr_map();

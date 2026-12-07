@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bgm.h"
 #include "game_system.h"
 #include "input.h"
 #include "lang.h"
@@ -116,6 +117,7 @@ void splash_end(const palette_color_t *pal) BANKED {
 
 /* The boot splashes, in order: one line each. */
 void splash_sequence(void) BANKED {
+    bgm_play(BGM_SPLASH_JINGLE);
     splash_game_freeze();
     splash_cappuccom();
 }

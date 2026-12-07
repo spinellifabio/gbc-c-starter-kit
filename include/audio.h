@@ -1,6 +1,7 @@
 #ifndef AUDIO_H
 #define AUDIO_H
 
+#include <gb/gb.h>
 #include <stdint.h>
 
 typedef enum {
@@ -16,8 +17,14 @@ typedef enum {
     SFX_COUNT
 } SfxId;
 
-void audio_init(void);
-void audio_set_enabled(uint8_t enabled);
-void sfx_play(SfxId id);
+#define SFX_PRIO_DUCK 3u  /* SFX at this priority or above duck the BGM */
+
+/* Running SFX, ticked down by bgm_vbl_update() */
+extern uint8_t g_sfx_ticks;
+extern uint8_t g_sfx_prio;
+
+void audio_init(void) BANKED;
+void audio_set_enabled(uint8_t enabled) BANKED;
+void sfx_play(SfxId id) BANKED;  /* ignored while a higher priority SFX plays */
 
 #endif /* AUDIO_H */
