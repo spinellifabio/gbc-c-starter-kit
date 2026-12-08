@@ -72,9 +72,9 @@ static uint8_t is_alpha_numeric(char c) {
 }
 
 static uint8_t should_break_line(const char *text, uint16_t index, uint8_t row_size) {
-    if (row_size >= INNER_DIALOGUE_BOX_WIDTH) return 1u;
     char c = text[index];
     if ((c == '\0') || (c == '\n')) return 0u;
+    if (row_size >= INNER_DIALOGUE_BOX_WIDTH) return 1u;
     if (is_alpha_numeric(c)) return 0u;
 
     uint8_t distance = (uint8_t)(row_size + 1u);
