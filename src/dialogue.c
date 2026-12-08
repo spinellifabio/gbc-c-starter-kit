@@ -9,6 +9,8 @@
 #include <gb/cgb.h>
 
 #include "dialogue.h"
+#include "input.h"
+#include "utils.h"
 #include "lang.h"
 #include "palette.h"
 #include "vram_layout.h"
@@ -44,12 +46,6 @@ static uint8_t char_to_tile(char c) {
 static void set_win_char(uint8_t x, uint8_t y, char c) {
     uint8_t tile = char_to_tile(c);
     set_win_based_tiles(x, y, 1u, 1u, &tile, window_tile_base);
-}
-
-static void vsync_frames(uint8_t count) {
-    while (count--) {
-        wait_vbl_done();
-    }
 }
 
 static void wait_for_advance(void) {
@@ -228,7 +224,7 @@ uint8_t dialogue_show_yes_no(const char *question) BANKED {
     // Input loop for yes/no selection
     uint8_t done = 0;
     while (!done) {
-        vsync_frames(1);
+        wait_vbl_done();
         blink_timer++;
 
         // Blink the cursor
@@ -244,23 +240,23 @@ uint8_t dialogue_show_yes_no(const char *question) BANKED {
         uint8_t joy = joypad();
         if (joy & J_LEFT) {
             selected = 0;
-            waitpadup();
+            flush_input();
         } else if (joy & J_RIGHT) {
             selected = 1;
-            waitpadup();
+            flush_input();
         } else if (joy & J_A) {
             done = 1;
-            waitpadup();
+            flush_input();
         } else if (joy & J_B) {
             selected = 1; /* Treat B as choosing No */
             set_win_char(9, 3, '>');
             set_win_char(4, 3, ' ');
-            vsync_frames(1); /* show the arrow snap before closing */
+            wait_vbl_done(); /* show the arrow snap before closing */
             done = 1;
-            waitpadup();
+            flush_input();
         } else if (joy & J_START) {
             done = 1;
-            waitpadup();
+            flush_input();
         }
     }
 
@@ -295,7 +291,7 @@ void dialogue_show_text(const char *text) BANKED {
 
             if (!should_break_line(text, index, column)) {
                 uint8_t delay = (joypad() & J_A) ? 1u : 3u;
-                vsync_frames(delay);
+                wait_frames(delay);
                 continue;
             }
 

@@ -5,7 +5,6 @@
 
 #include "sprite.h"
 #include "background.h"
-#include "utils.h"
 
 /* =========================================================
  * WRAM state  (44 B for MAX_EFFECTS=4 × EffectState — data-model.md)
@@ -145,20 +144,6 @@ uint8_t effect_blink(uint8_t sprite_id, uint8_t period) {
     effects[slot].mode       = 0u;
     effects[slot].active     = 1u;
     return slot;
-}
-
-void effect_fade(uint8_t direction, uint8_t frames) {
-    /*
-     * Blocking fade — delegates to utils.c (DMG-safe LUT).
-     * Does NOT use the EffectState array — FR-013.
-     * frames clamped >= 1 — FR-018.
-     */
-    if (frames == 0u) frames = 1u;
-    if (direction == FADE_OUT) {
-        fade_to_black(frames);
-    } else {
-        fade_from_black(frames);
-    }
 }
 
 uint8_t effect_scroll(uint8_t bg_id, int8_t dx, int8_t dy, uint8_t period) {

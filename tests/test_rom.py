@@ -54,6 +54,8 @@ class Utils(RomCase):
         "int_to_str inner zeros", "tile of space", "tile of A", "tile of ~",
         "tile below space -> space", "tile DEL -> space", "tile high bit -> space",
         "cgb fade out is black", "cgb fade in restores", "cgb fade_reset restores",
+        "clear_screen blank == cls blank", "clear_screen reaches off-screen map","print_centered starts at col 0", "print_centered truncates at 20",
+        "print_centered does not wrap",
     )
 
 

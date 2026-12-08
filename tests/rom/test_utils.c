@@ -1,5 +1,7 @@
 /* Headless utils.c checks (see tests/test_rom.py). */
 #include <gb/cgb.h>
+#include <gbdk/console.h>
+#include <gbdk/font.h>
 #include <string.h>
 
 #include "harness.h"
@@ -48,6 +50,27 @@ void main(void) {
     fade_to_black(4u);
     fade_reset();
     CHECK(read_bkg_color(3u, 3u) == colors[3]);
+
+    /* Text, with the font set up as game_system.c does. */
+    font_init();
+    font_t font = font_load(font_ibm);
+    text_set_font_base(((pmfont_handle)font)->first_tile);
+    font_set(font);
+
+    /* clear_screen() replaces cls() + clear_attr_map(): same blank tile. */
+    fill_bkg_rect(0u, 0u, 20u, 18u, text_char_tile('X'));
+    cls();
+    uint8_t cls_tile = get_bkg_tile_xy(19u, 17u);
+    fill_bkg_rect(0u, 0u, 32u, 32u, text_char_tile('X'));
+    clear_screen();
+    CHECK(get_bkg_tile_xy(19u, 17u) == cls_tile);
+    CHECK(get_bkg_tile_xy(31u, 31u) == cls_tile);  /* off-screen too */
+
+    /* Over 20 columns: truncated, never wrapped onto the next row. */
+    print_centered("ABCDEFGHIJKLMNOPQRSTUVWXY", 5u);
+    CHECK(get_bkg_tile_xy(0u, 5u) == text_char_tile('A'));
+    CHECK(get_bkg_tile_xy(19u, 5u) == text_char_tile('T'));
+    CHECK(get_bkg_tile_xy(0u, 6u) == text_char_tile(' '));
 
     test_finish();
 }

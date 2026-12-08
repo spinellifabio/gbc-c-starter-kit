@@ -83,16 +83,6 @@ static MenuItem option_items[] = {
 #define OPT_ROW_X     2u
 #define OPT_ROW_WIDTH 16u /* columns 2..17 inclusive */
 
-static void print_clipped(const char *s, uint8_t max_len) {
-    uint8_t len = (uint8_t)strlen(s);
-    if (len > max_len) {
-        len = max_len;
-    }
-    for (uint8_t i = 0u; i < len; i++) {
-        printf("%c", s[i]);
-    }
-}
-
 static void draw_option_line(uint8_t i, uint8_t cursor) {
     uint8_t row = (uint8_t)(6u + i * 2u);
 
@@ -130,12 +120,7 @@ static void draw_option_line(uint8_t i, uint8_t cursor) {
 
     const char *label = lang_str(option_items[i].label_id);
     uint8_t budget = (uint8_t)(OPT_ROW_WIDTH - 1u); /* minus the cursor glyph */
-    uint8_t label_len = (uint8_t)strlen(label);
-    if (label_len > budget) {
-        label_len = budget;
-    }
-    print_clipped(label, label_len);
-    budget = (uint8_t)(budget - label_len);
+    budget = (uint8_t)(budget - print_clipped(label, budget));
 
     if (budget >= 2u) {
         printf(": ");
@@ -148,8 +133,7 @@ static void draw_option_line(uint8_t i, uint8_t cursor) {
 }
 
 static void draw_options(uint8_t cursor) {
-    cls();
-    clear_attr_map();
+    clear_screen();
     gotoxy(6u, 1u);
     printf("%s", lang_str(STR_OPTIONS_TITLE));
 
@@ -160,12 +144,7 @@ static void draw_options(uint8_t cursor) {
      * so the space separator is hardcoded here. */
     gotoxy(OPT_ROW_X, 3u);
     uint8_t build_budget = OPT_ROW_WIDTH;
-    uint8_t name_len = (uint8_t)strlen(g_settings.game_name);
-    if (name_len > build_budget) {
-        name_len = build_budget;
-    }
-    print_clipped(g_settings.game_name, name_len);
-    build_budget = (uint8_t)(build_budget - name_len);
+    build_budget = (uint8_t)(build_budget - print_clipped(g_settings.game_name, build_budget));
     if (build_budget >= 1u) {
         printf(" ");
         build_budget--;
@@ -223,6 +202,5 @@ void options_screen(void) BANKED {
     }
     bgm_resume();
     flush_input();
-    cls();
-    clear_attr_map();
+    clear_screen();
 }

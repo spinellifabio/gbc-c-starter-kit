@@ -26,6 +26,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/input.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lang.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/utils.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/utils_banked.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/intro.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/splash.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/splash_freeze.c"
@@ -117,7 +118,7 @@ add_custom_target(rom ALL DEPENDS "${ROM_PATH}")
 # === Test ROMs: headless checks, run by tests/test_rom.py ===
 set(TEST_DIR "${CMAKE_BINARY_DIR}/test")
 set(TEST_save_SRCS  src/save.c src/game_state.c src/game_settings.c src/lang.c)
-set(TEST_utils_SRCS src/utils.c)
+set(TEST_utils_SRCS src/utils.c src/utils_banked.c src/input.c src/lang.c)
 set(TEST_world_SRCS src/game_objects.c src/npc.c src/lang.c src/game_state.c)
 set(TEST_bank_SRCS  tests/rom/bank_data.c tests/rom/bank_data2.c)
 set(TEST_audio_SRCS src/audio.c src/bgm.c src/bgm_songs.c)

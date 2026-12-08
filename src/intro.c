@@ -181,8 +181,7 @@ static void hide_actors(void) {
 
 void intro_cut_scene(void) {
     flush_input();
-    cls();
-    clear_attr_map();
+    clear_screen();
     HIDE_WIN;
     draw_intro_background();
 
@@ -298,6 +297,5 @@ void intro_cut_scene(void) {
     }
 
     flush_input();
-    cls();
-    clear_attr_map();
+    clear_screen();
 }

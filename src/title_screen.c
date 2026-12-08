@@ -30,8 +30,7 @@ static void draw_blink_line(uint8_t x, uint8_t y, LangStringId id, uint8_t visib
  * title after options_screen() clears the screen and changes the BG colour. */
 static void draw_title(void) {
     set_solid_bkg(BKG_COLOR_TITLE);
-    cls();
-    clear_attr_map();
+    clear_screen();
 
     /* Logo banner: explicit tile-index map (never a raw char*) — see
      * contracts/text_rendering.md. The previous code wrote g_settings.game_name
@@ -81,6 +80,5 @@ void title_screen(void) BANKED {
     }
     bgm_fade_out(30u);  /* non-blocking, fades over the slot menu */
     flush_input();
-    cls();
-    clear_attr_map();
+    clear_screen();
 }

@@ -16,10 +16,6 @@
 #define ANIM_LOOP       0u
 #define ANIM_ONCE       1u
 
-/* effect_fade direction */
-#define FADE_OUT        0u
-#define FADE_IN         1u
-
 /* Returned when no free effect slot is available */
 #define EFFECT_NO_SLOT  0xFFu
 
@@ -47,7 +43,7 @@ void effects_init(void);
 /*
  * Advance all active effect slots by one frame.
  * Registered via add_VBL() — called once per V-Blank.
- * Does NOT handle fades (fade is blocking, call effect_fade() directly).
+ * Does NOT handle fades (blocking, see fade_to_black() in utils.h).
  */
 void effects_vbl_tick(void);
 
@@ -63,13 +59,6 @@ void effects_detach_bg(uint8_t bg_id);
  * Returns slot index, or EFFECT_NO_SLOT if the effects array is full.
  */
 uint8_t effect_blink(uint8_t sprite_id, uint8_t period);
-
-/*
- * Fade: blocking call that ramps brightness over `frames` frames.
- * Delegates to utils.c fade_to_black / fade_from_black (DMG-safe).
- * `frames` clamped to >= 1. Does NOT use the EffectState array.
- */
-void effect_fade(uint8_t direction, uint8_t frames);
 
 /*
  * Scroll: move a background by (dx, dy) every `period` frames.

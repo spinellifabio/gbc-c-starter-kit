@@ -23,7 +23,7 @@ uint8_t text_font_base(void);
 uint8_t text_char_tile(char c);
 
 /* Sets CGB background palette 0 to a solid color (no-op on DMG).
- * Call before cls()/clear_screen() in scenes without custom BG art. */
+ * Call before clear_screen() in scenes without custom BG art. */
 void set_solid_bkg(palette_color_t color);
 
 /* Per-scene solid background colors */
@@ -42,9 +42,14 @@ void fade_reset(void);
 palette_color_t color_darken(palette_color_t color, uint8_t level);
 
 /**
- * @brief Waits for any button press and clears the input buffer
+ * @brief Waits for any button to be pressed and then released
  */
-void wait_any_key(void);
+void wait_any_key(void) BANKED;
+
+/**
+ * @brief Waits `count` VBlanks
+ */
+void wait_frames(uint8_t count);
 
 /**
  * @brief Clears the background attribute map (CGB palettes/tiles) to prevent bleed between scenes.
@@ -53,8 +58,8 @@ void wait_any_key(void);
 void clear_attr_map(void);
 
 /**
- * @brief Clears the screen by filling it with space characters.
- * Uses fill_bkg_rect (single DMA-friendly call) instead of 360 individual tile writes.
+ * @brief Fills the whole 32x32 BG map with spaces, clears the visible 20x18
+ * attributes and homes the cursor.
  */
 void clear_screen(void);
 
@@ -65,15 +70,28 @@ void clear_screen(void);
  * @param buffer Buffer to store the result (must be large enough)
  * @param min_digits Minimum number of digits (will be padded with zeros)
  */
-void int_to_str(uint16_t value, char *buffer, uint8_t min_digits);
+void int_to_str(uint16_t value, char *buffer, uint8_t min_digits) BANKED;
 
 /**
- * @brief Prints text centered on a specific row
+ * @brief Prints at most max_len characters at the cursor
+ *
+ * @return Number of characters printed
+ */
+uint8_t print_clipped(const char *s, uint8_t max_len);
+
+/**
+ * @brief Prints text centered on a specific row, truncated to 20 columns
  *
  * @param text The text to print
  * @param row The row to print on (0-17)
  */
 void print_centered(const char *text, uint8_t row);
+
+/**
+ * @brief Prints the centered score label and the 5-digit score on `row`.
+ * Prints nothing when score is 0.
+ */
+void print_score(uint16_t score, uint8_t row) BANKED;
 
 /**
  * @brief Sets the BG attribute-map palette index for a row span (CGB only;
