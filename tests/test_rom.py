@@ -85,6 +85,7 @@ class Audio(RomCase):
         "lower priority dropped", "BGM ducks", "BGM volume restored", "fade out halfway",
         "fade out ends silent", "fade in starts low", "fade in ends full",
         "new song cancels a running fade", "fade in from full does not overshoot",
+        "cappuccom jingle ends in time", "treasure fanfare plays once", "intro loops",
     )
 
 

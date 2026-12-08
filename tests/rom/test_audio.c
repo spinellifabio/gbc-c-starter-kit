@@ -74,5 +74,15 @@ void main(void) {
     tick(4u);
     CHECK(NR50_REG == 0x77u && g_fade_dir == BGM_FADE_NONE);
 
+    bgm_play(BGM_CAPPUCCOM_JINGLE);
+    tick(96u);                              /* over before the splash's ding */
+    CHECK(g_bgm_cur == BGM_NONE);
+    bgm_play(BGM_TREASURE_FANFARE);
+    tick(200u);
+    CHECK(g_bgm_cur == BGM_NONE);
+    bgm_play(BGM_INTRO);
+    tick(500u);
+    CHECK(g_bgm_cur == BGM_INTRO);          /* loops */
+
     test_finish();
 }

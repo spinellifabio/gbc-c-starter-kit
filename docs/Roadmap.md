@@ -101,6 +101,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
   - [ ] Options ambience
   - [x] Gameplay loop
   - [x] Game Over sting (one-shot)
+  - [x] Intro cutscene loop, CAPPUCCOM splash jingle, treasure fanfare
 - [x] **Budget**: VBL update < 1% CPU; song data in ROM as `const BgmNote[]`
 
 ### 9.3 Sound Effects (SFX)
@@ -111,7 +112,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
   - [x] Noise: hits/steps
   - [x] Pulse2: UI click/confirm, gameplay SFX
   - [ ] Wave (occasional): short special effects
-- [ ] **Interaction with BGM**:
+- [x] **Interaction with BGM**:
   - [x] Light ducking of BGM during high-priority SFX
 - [x] **Preset instruments**: UI (move, select, back), gameplay (step, pickup, error)
 - [ ] **SFX table**: alert, more gameplay variants
@@ -124,12 +125,14 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ### 9.5 Flow Integration
 
-- [x] Splash: short jingle
+- [x] Splash: short jingle (one per splash)
+- [x] Intro cutscene: walking loop
+- [x] Treasure: one-shot fanfare, then the gameplay loop restarts
 - [x] Title: BGM loop; pauses when entering options, resumes on exit, fades out on START
 - [x] Gameplay: BGM loop with fade in/out
 - [x] Game Over: one-shot sting
 - [x] Options menu: SFX for move/confirm/back
-- [x] Gameplay: SFX on step (throttled), pickup, life lost/error
+- [x] Gameplay: SFX on step (throttled), life lost/error
 
 ### 9.6 Performance & Safety
 
@@ -155,7 +158,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 12. Testing & Debug
 
-- [x] Headless ROM tests for `save`, `utils`, `world` (`tests/rom/`, run by `tests/test_rom.py`) and Python tests for the asset pipeline
+- [x] Headless ROM tests for `save`, `utils`, `world`, `bank`, `audio` (`tests/rom/`, run by `tests/test_rom.py`) and Python tests for the asset pipeline
 - [ ] Test on emulators (BGB, SameBoy) and real hardware
 - [ ] Edge cases: simultaneous input, frame_counter overflow, incompatible palettes
 - [ ] Verify complete multilanguage behavior
@@ -166,10 +169,10 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
   - [ ] Version migration (if `SaveSlot` layout changes)
 - [ ] **Audio tests**:
   - [ ] Verify BGM update timing (no stutter) at 60 FPS
-  - [ ] SFX priority over BGM (channel rubber-banding) and ducking
+  - [x] SFX priority over BGM (channel rubber-banding) and ducking
   - [ ] Panning/stereo on CGB and DMG fallback
   - [ ] Input→SFX latency < 1 frame in menus
-  - [ ] Instant mute/unmute and channel state restore
+  - [x] Instant mute/unmute and channel state restore
 
 ---
 

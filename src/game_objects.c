@@ -1,6 +1,7 @@
 #pragma bank 255
 
 #include "audio.h"
+#include "bgm.h"
 #include "game_objects.h"
 #include "game_state.h"
 #include "dialogue.h"
@@ -120,8 +121,9 @@ void handle_object_interaction(GameObject* obj) BANKED {
                 if (choice == DIALOGUE_RESULT_YES) {
                     game_state.has_treasure = 1;
                     obj->active = 0;
-                    sfx_play(SFX_PICKUP);
+                    bgm_play(BGM_TREASURE_FANFARE);
                     dialogue_show_text(lang_str(STR_TREASURE_GOT));
+                    bgm_play(BGM_GAMEPLAY);
                 }
             }
             break;

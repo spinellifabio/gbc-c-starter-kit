@@ -47,10 +47,34 @@ static const BgmNote gameover_sting[] = {
     BGM_NOTE_STOP
 };
 
+/* Light walking tune for the intro cutscene */
+static const BgmNote intro_song[] = {
+    { N_C4, 12u }, { N_G3, 12u }, { N_E4, 12u }, { N_G3, 12u },
+    { N_D4, 12u }, { N_G3, 12u }, { N_B3, 12u }, { N_G3, 12u },
+    { N_C4, 24u }, { REST, 12u },
+    BGM_NOTE_END
+};
+
+/* Must end before the splash's ding (96 frames) */
+static const BgmNote cappuccom_jingle[] = {
+    { N_G3, 8u }, { N_C4, 8u }, { N_E4, 8u }, { N_G4, 14u },
+    { N_E4, 8u }, { N_C5, 36u },
+    BGM_NOTE_STOP
+};
+
+static const BgmNote treasure_fanfare[] = {
+    { N_C4, 6u }, { N_E4, 6u }, { N_G4, 6u }, { N_C5, 14u },
+    { REST, 4u }, { N_G4, 8u }, { N_C5, 32u },
+    BGM_NOTE_STOP
+};
+
 /* Indexed by BgmSongId */
 const BgmNote *const bgm_song_table[BGM_COUNT] = {
     title_song,
     gameplay_song,
     splash_jingle,
-    gameover_sting
+    gameover_sting,
+    intro_song,
+    cappuccom_jingle,
+    treasure_fanfare
 };

@@ -120,4 +120,5 @@ void splash_sequence(void) BANKED {
     bgm_play(BGM_SPLASH_JINGLE);
     splash_game_freeze();
     splash_cappuccom();
+    bgm_play(BGM_INTRO);  /* for the intro cutscene: set here, intro.c sits in bank 0 */
 }
