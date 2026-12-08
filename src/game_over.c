@@ -25,30 +25,14 @@ void show_game_over_screen(GameOverReason reason, uint16_t score) BANKED {
     /* Display game over title centered vertically at row 8 */
     print_centered(lang_str(REASON_STR[reason]), 8u);
 
-    /* Display score if not zero */
-    if (score > 0u) {
-        char score_str[6];  /* Up to 5 digits + null terminator */
-        int_to_str(score, score_str, 5u);
-
-        /* Display score label at row 10 */
-        print_centered(lang_str(STR_SCORE_LABEL), 10u);
-
-        /* Display score value next to label */
-        gotoxy(13u, 10u);
-        for (uint8_t i = 0u; i < 5u; i++) {
-            printf("%c", score_str[i]);
-        }
-    }
+    print_score(score, 10u);
 
     /* Fade in from black */
     bgm_play(BGM_GAMEOVER_STING);
     fade_from_black(12u);
 
     /* Wait a moment before allowing input (180 frames = ~3 seconds at 60 FPS) */
-    uint8_t wait_frames = 180u;
-    while (wait_frames--) {
-        wait_vbl_done();
-    }
+    wait_frames(180u);
 
     /* Show continue prompt at row 16 (near bottom) */
     print_centered(lang_str(STR_PRESS_START), 16u);

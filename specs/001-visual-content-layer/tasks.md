@@ -110,7 +110,7 @@ Single embedded-ROM project: `src/`, `include/`, `res/` at repo root (per plan.m
 
 - [X] T020 [US4] Implement core engine in `src/effects.c` + finalize `include/effects.h`: `static EffectState effects[MAX_EFFECTS]`, `effects_init`, `effects_tick` (advance active slots, clamp `period≥1`, detach freed targets — FR-016/017/018), `effect_stop`.
 - [X] T021 [P] [US4] Implement `effect_blink(sprite_id, period)` toggling visibility via `sprite_set_visible`, reusing the 30-frame cadence idiom from `title_screen.c::draw_blink_line` (FR-012).
-- [X] T022 [P] [US4] Implement `effect_fade(direction, frames)` delegating to `utils.c` `fade_to_black`/`fade_from_black` (DMG-safe LUT), `frames` clamped ≥1 (FR-013).
+- [X] T022 [P] [US4] Implement `effect_fade(direction, frames)` delegating to `utils.c` `fade_to_black`/`fade_from_black` (DMG-safe LUT), `frames` clamped ≥1 (FR-013). Removed later in T-125 (no callers).
 - [X] T023 [P] [US4] Implement `effect_scroll(bg_id, dx, dy, period)` driving `bg_set_scroll`/`SCX/SCY` per `examples/galaxy`, V-Blank timing — no tearing (FR-014).
 - [X] T024 [P] [US4] Implement `effect_anim(sprite_id, first_tile, frame_count, period, mode)` cycling tiles via `sprite_set_tiles`, `ANIM_LOOP`/`ANIM_ONCE` (FR-015).
 - [ ] T025 [US4] Build green and verify quickstart Scenario 4 in BGB (all four effects, detach-on-free) and inspect the `.map`/`.noi` build map to confirm effects WRAM = `EffectState[MAX_EFFECTS]` only (SC-007).

@@ -5,7 +5,6 @@
 
 #include <stdint.h>
 #include <stdio.h>
-#include <string.h>
 
 #include "credits.h"
 #include "input.h"
@@ -66,16 +65,7 @@ static void render_rows(int16_t top_row) {
         printf("%s", BLANK_ROW);
 
         if ((line_index >= 0) && (line_index < CREDIT_LINE_COUNT)) {
-            const char *line = CREDIT_LINES[(uint8_t)line_index].text[lang_get()];
-            uint8_t len = (uint8_t)strlen(line);
-            if (len > SCREEN_WIDTH_TILES) {
-                len = SCREEN_WIDTH_TILES;
-            }
-            if (len > 0u) {
-                uint8_t x = (uint8_t)((SCREEN_WIDTH_TILES - len) >> 1);
-                gotoxy(x, row);
-                printf("%s", line);
-            }
+            print_centered(CREDIT_LINES[(uint8_t)line_index].text[lang_get()], row);
         }
     }
 }
@@ -92,8 +82,7 @@ void credits_scene(void) BANKED {
     SCX_REG = 0u;
     SCY_REG = 0u;
     set_solid_bkg(BKG_COLOR_CREDITS);
-    cls();
-    clear_attr_map();
+    clear_screen();
     render_rows(top_row);
 
     while (!done) {
@@ -117,6 +106,5 @@ void credits_scene(void) BANKED {
     }
 
     flush_input();
-    cls();
-    clear_attr_map();
+    clear_screen();
 }

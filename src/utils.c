@@ -22,9 +22,10 @@ uint8_t text_char_tile(char c) {
     return (uint8_t)(font_first_tile + (uint8_t)((uint8_t)c - ' '));
 }
 
-void wait_any_key(void) {
-    waitpad(J_START | J_A | J_B | J_UP | J_DOWN | J_LEFT | J_RIGHT);
-    waitpadup();
+void wait_frames(uint8_t count) {
+    while (count--) {
+        wait_vbl_done();
+    }
 }
 
 /* CGB is never defined by the build (only -O2 in GBDK_CFLAGS); this project's
@@ -40,47 +41,26 @@ void clear_attr_map(void) {
 }
 
 void clear_screen(void) {
-    fill_bkg_rect(0u, 0u, 20u, 18u, text_char_tile(' '));
+    /* Whole 32x32 map, as cls(): console scrolling pulls off-screen rows into view. */
+    fill_bkg_rect(0u, 0u, 32u, 32u, text_char_tile(' '));
     clear_attr_map();
+    gotoxy(0u, 0u);
 }
 
-void int_to_str(uint16_t value, char *buffer, uint8_t min_digits) {
-    uint8_t i = 0;
-    uint8_t digits = 1;
-    uint16_t temp = value / 10;
-
-    while (temp > 0) {
-        temp /= 10;
-        digits++;
+uint8_t print_clipped(const char *s, uint8_t max_len) {
+    uint8_t i;
+    for (i = 0u; (i < max_len) && s[i]; i++) {
+        printf("%c", s[i]);
     }
-
-    while (digits < min_digits) {
-        buffer[i++] = '0';
-        min_digits--;
-    }
-
-    uint16_t divisor = 1;
-    for (uint8_t j = 1; j < digits; j++) {
-        divisor *= 10;
-    }
-
-    while (divisor > 0) {
-        buffer[i++] = '0' + (value / divisor) % 10;
-        divisor /= 10;
-    }
-    buffer[i] = '\0';
+    return i;
 }
 
 void print_centered(const char *text, uint8_t row) {
-    uint8_t len = 0;
-    const char *p = text;
-    while (*p++) len++;
+    uint8_t len = 0u;
+    while ((len < 20u) && text[len]) len++;
 
-    uint8_t x = (20 - len) / 2;
-    gotoxy(x, row);
-    while (*text) {
-        printf("%c", *text++);
-    }
+    gotoxy((uint8_t)((20u - len) >> 1), row);
+    print_clipped(text, len);
 }
 
 void load_banked_bkg(uint8_t bank, uint8_t first_tile, uint8_t count, const uint8_t *tiles) {

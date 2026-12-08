@@ -51,16 +51,6 @@ static void clear_rows(uint8_t start, uint8_t count) {
     }
 }
 
-static void print_clipped(const char *s, uint8_t max_len) {
-    uint8_t len = (uint8_t)strlen(s);
-    if (len > max_len) {
-        len = max_len;
-    }
-    for (uint8_t i = 0u; i < len; i++) {
-        printf("%c", s[i]);
-    }
-}
-
 /* Draw one slot row with its cursor marker and status summary. Status text is
  * clipped to the remaining row budget (16-col margin, see clear_row) — a
  * high score (up to 5 digits) must never push text past col 17. */
@@ -122,8 +112,7 @@ static void draw_footer(void) {
 }
 
 static void draw_all(uint8_t cursor) {
-    cls();
-    clear_attr_map();
+    clear_screen();
     print_centered(lang_str(STR_SLOT_TITLE), 1u);
     for (uint8_t i = 0u; i < SAVE_SLOT_COUNT; i++) {
         draw_slot_line(i, cursor);
@@ -261,7 +250,6 @@ SlotChoice slot_menu(void) BANKED {
     }
 
     flush_input();
-    cls();
-    clear_attr_map();
+    clear_screen();
     return choice;
 }

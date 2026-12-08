@@ -65,12 +65,12 @@ void splash_palette(const palette_color_t *pal, uint8_t level) BANKED {
     }
 }
 
+/* Not fade_to_black(): this fades the caller's palettes, with DMG luminance
+ * ranking, instead of a snapshot of what palette RAM holds. */
 void splash_fade(const palette_color_t *pal, uint8_t direction) BANKED {
     for (uint8_t step = 0u; step < 4u; step++) {
         splash_palette(pal, (direction == SPLASH_FADE_OUT) ? step : (uint8_t)(3u - step));
-        for (uint8_t f = 0u; f < FADE_STEP_FRAMES; f++) {
-            wait_vbl_done();
-        }
+        wait_frames(FADE_STEP_FRAMES);
     }
 }
 
@@ -81,8 +81,7 @@ void splash_begin(const palette_color_t *pal, uint8_t npal) BANKED {
     SCX_REG = 0u;
     SCY_REG = 0u;
     splash_palette(pal, 3u);
-    cls();
-    clear_attr_map();
+    clear_screen();
 
     /* Hide any sprite left over from a prior scene (e.g. a reset from
      * gameplay); hide_sprites_range() updates the GBDK shadow OAM, and
@@ -105,8 +104,7 @@ uint8_t splash_wait(uint8_t frames) BANKED {
 void splash_end(const palette_color_t *pal) BANKED {
     splash_fade(pal, SPLASH_FADE_OUT);
     hide_sprites_range(0u, 40u);
-    cls();
-    clear_attr_map();
+    clear_screen();
     object_palettes_load();
     /* Scenes after the splashes (intro) rely on this background colour. */
     set_solid_bkg(BKG_COLOR_SPLASH);

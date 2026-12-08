@@ -149,8 +149,8 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 11. Refactoring and Optimization
 
-- [ ] Consolidate common functions (flush_input, draw_text_center, etc.)
-- [ ] Separate modules: menu, gameplay, splash, audio, settings, **save**
+- [x] Consolidate common functions (flush_input, draw_text_center, etc.)
+- [x] Separate modules: menu, gameplay, splash, audio, settings, **save**
 - [ ] Cycle control to maintain 60 FPS
 - [x] RAM/ROM profiling (`romusage` report on every ROM link)
 - [x] Bank 0 under 16 KB: screens, gameplay, save, dialogue and sprite art autobanked

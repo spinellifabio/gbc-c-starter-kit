@@ -32,7 +32,8 @@ Screen flow: splash → intro → title → [options] → gameplay → game over
 | `src/gameplay.c` | Game loop, movement, collision, camera |
 | `src/dialogue.c` | Sliding dialogue box, typewriter effect |
 | `src/input.c` | `get_pressed()` + `flush_input()` |
-| `src/utils.c` | `fade_to_black()`, `clear_screen()`, `print_centered()`, `int_to_str()` |
+| `src/utils.c` | `fade_to_black()`, `clear_screen()`, `print_centered()`, `wait_frames()` (bank 0) |
+| `src/utils_banked.c` | `int_to_str()`, `print_score()`, `wait_any_key()` |
 | `include/world_defs.h` | `MAP_WIDTH`, `TILE_SIZE` |
 | `include/vram_layout.h` | VRAM tile map (BG and sprite indices) |
 

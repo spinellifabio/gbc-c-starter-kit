@@ -1,6 +1,6 @@
 /* "GAME FREEZE" parody splash. Shows: OAM sprites driven by a ROM path table,
  * CGB palette swap, SFX. The screen is white: palette colour 0 is the background
- * and cls() already fills everything with it. */
+ * and clear_screen() already fills the screen with it. */
 #pragma bank 255
 
 #include "splash.h"
