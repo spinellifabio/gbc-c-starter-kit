@@ -1,3 +1,5 @@
+#pragma bank 255
+
 #include <gb/gb.h>
 #include <gbdk/platform.h>
 
@@ -25,7 +27,7 @@
 static int16_t window_y_position = DIALOGUE_WIN_OFFSCREEN_Y;
 static uint8_t window_tile_base = 0u;
 
-void dialogue_set_window_base_tile(uint8_t base_tile) {
+void dialogue_set_window_base_tile(uint8_t base_tile) BANKED {
     window_tile_base = base_tile;
 }
 
@@ -203,7 +205,7 @@ static void put_win_str(uint8_t x, uint8_t y, const char *s) {
     }
 }
 
-uint8_t dialogue_show_yes_no(const char *question) {
+uint8_t dialogue_show_yes_no(const char *question) BANKED {
     uint8_t selected = 0; // 0 = Yes, 1 = No
     uint8_t blink_timer = 0;
 
@@ -268,7 +270,7 @@ uint8_t dialogue_show_yes_no(const char *question) {
     return selected ? DIALOGUE_RESULT_NO : DIALOGUE_RESULT_YES;
 }
 
-void dialogue_show_text(const char *text) {
+void dialogue_show_text(const char *text) BANKED {
     uint16_t index = 0u;
     uint8_t row = 0u;
     uint8_t column = 0u;
@@ -337,7 +339,7 @@ static void append_text(char *dest, size_t capacity, const char *src) {
     dest[len] = '\0';
 }
 
-void play_dialogue_sequence(void) {
+void play_dialogue_sequence(void) BANKED {
     char dialogue_text[DIALOGUE_TEXT_BUFFER];
     dialogue_text[0] = '\0';
 

@@ -6,7 +6,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 1. Core Template and Menu
 
-- [x] Multiple unskippable splash screens
+- [x] Multiple splash screens, skippable with START/A
 - [x] Title screen with START and SELECT → options
 - [x] Dynamic options menu with cursor, LEFT/RIGHT to change values
 - [x] Consolidated global settings: sound, difficulty, lives, mode, language, game_name, version
@@ -153,7 +153,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 - [ ] Separate modules: menu, gameplay, splash, audio, settings, **save**
 - [ ] Cycle control to maintain 60 FPS
 - [x] RAM/ROM profiling (`romusage` report on every ROM link)
-- [x] Bank 0 under 16 KB: screens, gameplay, save and sprite art autobanked
+- [x] Bank 0 under 16 KB: screens, gameplay, save, dialogue and sprite art autobanked
 - [ ] Footprint reduction where possible
 
 ## 12. Testing & Debug

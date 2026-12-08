@@ -38,10 +38,11 @@ Sources: [Pan Docs](https://gbdev.io/pandocs/), headers and examples in `$GBDK_R
 - Bank 0 (`ROM_0`) holds all unbanked code and must stay under 16 KB. If it overflows,
   `lcc` only warns and still writes a ROM; `romusage -E -R` fails the build.
 - Banked in the game: screens (not intro), `gameplay`, `npc`, `game_objects`, `save`,
+  `dialogue` (callers pass bank-0 or RAM text, never their own literals), `audio`,
   sprite art. New screens, features and sprite art go in banks too.
 - **Banked code never reads another bank's data.** Banked data is read only by bank 0
   code, after `SWITCH_ROM(BANK(sym))` (see `game_system.c`, `intro.c`).
-- Bank 0 on purpose: ISR/VBL handlers and what they call, `dialogue`, `utils`, `lang`
+- Bank 0 on purpose: ISR/VBL handlers and what they call, `utils`, `lang`
   (they take or return pointers), `game_system`, `intro`, tilesets and logo.
 - A `BANKED` call costs extra cycles: keep per-pixel or per-tile helpers `static` in
   the same file.

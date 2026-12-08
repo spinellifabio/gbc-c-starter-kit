@@ -15,8 +15,8 @@ void sfx_play(SfxId id) BANKED { (void)id; }
 void bgm_play(BgmSongId id) { (void)id; }
 void gameplay_signal_game_over(void) BANKED { game_over_calls++; }
 uint8_t gameplay_cell_solid(uint16_t x, uint16_t y) BANKED { (void)x; (void)y; return 0u; }
-void dialogue_show_text(const char *text) { (void)text; }
-uint8_t dialogue_show_yes_no(const char *question) { (void)question; return DIALOGUE_RESULT_NO; }
+void dialogue_show_text(const char *text) BANKED { (void)text; }
+uint8_t dialogue_show_yes_no(const char *question) BANKED { (void)question; return DIALOGUE_RESULT_NO; }
 
 void main(void) {
     GameObject *obj;
