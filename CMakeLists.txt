@@ -43,6 +43,8 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/effects.c"
 )
 file(GLOB RES_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/res/**/*.c")
+# lcc emits no depfiles: any header change rebuilds the ROMs
+file(GLOB INC_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h")
 
 # === Locate tools (from GBDK_ROOT) ===
 set(LCC_DEFAULT "${GBDK_ROOT}/bin/lcc.exe")
@@ -105,7 +107,7 @@ add_custom_command(
   COMMAND "${LCC}" ${LCC_FLAGS} -o "${ROM_PATH}" ${SRC_FILES} ${RES_SOURCES}
   # ROM/WRAM budget report; fails the build on area overlap or overflow
   COMMAND "${GBDK_ROOT}/bin/romusage.exe" "${ROM_DIR}/${PROJECT_NAME}.map" -g -sC -E -R
-  DEPENDS ${SRC_FILES} ${RES_SOURCES}
+  DEPENDS ${SRC_FILES} ${RES_SOURCES} ${INC_HEADERS}
           "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_data.inc"
           "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_map.h"
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -122,9 +124,10 @@ set(TEST_utils_SRCS src/utils.c src/utils_banked.c src/input.c src/lang.c)
 set(TEST_world_SRCS src/game_objects.c src/npc.c src/lang.c src/game_state.c)
 set(TEST_bank_SRCS  tests/rom/bank_data.c tests/rom/bank_data2.c)
 set(TEST_audio_SRCS src/audio.c src/bgm.c src/bgm_songs.c)
+set(TEST_lang_SRCS  src/lang.c)
 file(MAKE_DIRECTORY "${TEST_DIR}")
 set(TEST_ROMS "")
-foreach(t save utils world bank audio)
+foreach(t save utils world bank audio lang)
   set(srcs "${CMAKE_CURRENT_SOURCE_DIR}/tests/rom/test_${t}.c")
   foreach(f ${TEST_${t}_SRCS})
     list(APPEND srcs "${CMAKE_CURRENT_SOURCE_DIR}/${f}")
@@ -132,7 +135,7 @@ foreach(t save utils world bank audio)
   add_custom_command(
     OUTPUT "${TEST_DIR}/test_${t}.gbc"
     COMMAND "${LCC}" ${LCC_FLAGS} -I${CMAKE_CURRENT_SOURCE_DIR}/tests/rom -o "${TEST_DIR}/test_${t}.gbc" ${srcs}
-    DEPENDS ${srcs} "${CMAKE_CURRENT_SOURCE_DIR}/tests/rom/harness.h"
+    DEPENDS ${srcs} ${INC_HEADERS} "${CMAKE_CURRENT_SOURCE_DIR}/tests/rom/harness.h"
             "${CMAKE_CURRENT_SOURCE_DIR}/res/maps/world_map.h"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     COMMENT "Building test_${t}.gbc"

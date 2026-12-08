@@ -4,6 +4,12 @@
 #include <gb/gb.h>
 #include <stdint.h>
 
+#include "lang.h"
+
+/* Text columns inside the box, and the RAM buffer for the joined intro pages. */
+#define DIALOGUE_TEXT_COLS    18u
+#define DIALOGUE_TEXT_BUFFER  (LANG_DLG_PAGE_COUNT * LANG_DLG_MAX_LINES_PER_PAGE * (DIALOGUE_TEXT_COLS + 4u))
+
 // Dialogue result codes
 #define DIALOGUE_RESULT_NONE   0
 #define DIALOGUE_RESULT_YES    1
