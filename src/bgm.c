@@ -1,34 +1,35 @@
 #include "bgm.h"
-#include "audio.h"
 
 #include <gb/gb.h>
 #include <stdint.h>
 
-/* Frequencies from examples/sound/sound.c LUT:
- *   C3=36→1798=0x706, D3=38→1825=0x721, E3=40→1849=0x739
- *   G3=43→1881=0x759, A3=45→1899=0x76B, C4=48→1923=0x783
- */
-static const BgmNote demo_song[] = {
-    { 0x706u, 12u },  /* C3 */
-    { 0x739u, 12u },  /* E3 */
-    { 0x759u, 12u },  /* G3 */
-    { 0x783u, 12u },  /* C4 */
-    { 0x783u, 12u },  /* C4 */
-    { 0x759u, 12u },  /* G3 */
-    { 0x739u, 12u },  /* E3 */
-    { 0x706u, 24u },  /* C3 long */
-    { 0x000u, 12u },  /* rest */
-    BGM_NOTE_END
-};
+#include "audio.h"
+
+/* Bank 0 on purpose: runs in the VBL ISR and switches ROM banks. */
+
+#define BGM_VOL_FULL   0xF0u  /* NR12: vol 15, no envelope */
+#define BGM_VOL_DUCKED 0xA0u  /* NR12: vol 10 */
+#define MASTER_FULL    0x77u  /* NR50 */
 
 static const BgmNote *bgm_song   = 0;
 static uint8_t        bgm_idx    = 0u;
 static uint8_t        bgm_ticks  = 0u;
-static uint8_t        bgm_paused = 0u;
+static uint8_t        bgm_nr14   = 0u;  /* NR14 is write-only: kept to retrigger */
+
+/* Shared with the banked controls in audio.c */
+uint8_t g_bgm_paused   = 0u;
+uint8_t g_bgm_cur      = BGM_NONE;
+uint8_t g_fade_dir     = BGM_FADE_NONE;
+uint8_t g_fade_period  = 0u;
+uint8_t g_fade_cnt     = 0u;
 
 static void silence_pulse1(void) {
     NR12_REG = 0x00u;
     NR14_REG = 0x80u;
+}
+
+static uint8_t bgm_volume(void) {
+    return (g_sfx_ticks && g_sfx_prio >= SFX_PRIO_DUCK) ? BGM_VOL_DUCKED : BGM_VOL_FULL;
 }
 
 static void play_note(const BgmNote *n) {
@@ -36,45 +37,97 @@ static void play_note(const BgmNote *n) {
         silence_pulse1();
         return;
     }
+    bgm_nr14 = (uint8_t)(0x80u | ((n->freq >> 8u) & 0x07u));  /* trigger */
     NR10_REG = 0x00u;                             /* no sweep */
     NR11_REG = 0x80u;                             /* 50% duty, no length */
-    NR12_REG = 0xF0u;                             /* vol 15, no envelope */
+    NR12_REG = bgm_volume();
     NR13_REG = (uint8_t)(n->freq & 0xFFu);
-    NR14_REG = (uint8_t)(0x80u | ((n->freq >> 8u) & 0x07u));  /* trigger */
+    NR14_REG = bgm_nr14;
 }
 
-void bgm_play(const BgmNote *song) {
+/* Safe from the ISR even in the middle of another bank switch: SWITCH_ROM
+ * updates CURRENT_BANK before the MBC, so the restore is always right. */
+static void read_note(BgmNote *n) {
+    uint8_t saved = CURRENT_BANK;
+    SWITCH_ROM(BANK(bgm_song_table));
+    {   /* field by field: a struct copy would call memcpy (a loop) in the ISR */
+        const BgmNote *p = &bgm_song[bgm_idx];
+        n->freq = p->freq;
+        n->duration = p->duration;
+    }
+    SWITCH_ROM(saved);
+}
+
+/* Only selects the song: the next VBL plays its first note. */
+void bgm_play(BgmSongId id) {
+    g_fade_dir = BGM_FADE_NONE;  /* first: a finishing fade-out would drop the request */
+    g_bgm_cur = (uint8_t)id;
     if (!(NR52_REG & 0x80u)) return;
-    bgm_song   = song;
-    bgm_idx    = 0u;
-    bgm_paused = 0u;
-    play_note(&song[0]);
-    bgm_ticks = song[0].duration;
+    NR50_REG = MASTER_FULL;
+
+    CRITICAL {  /* the ISR must not see a half-written song pointer */
+        uint8_t saved = CURRENT_BANK;
+        SWITCH_ROM(BANK(bgm_song_table));
+        bgm_song = bgm_song_table[id];
+        SWITCH_ROM(saved);
+        bgm_idx = 0xFFu;  /* pre-incremented to 0 */
+        bgm_ticks = 0u;
+    }
 }
 
-void bgm_play_title_theme(void) {
-    bgm_play(demo_song);
-}
-
+/* Also called from the ISR: no CRITICAL here (it would re-enable interrupts). */
 void bgm_stop(void) {
+    g_fade_dir = BGM_FADE_NONE;
+    g_bgm_cur = BGM_NONE;
     bgm_song = 0;
+    g_bgm_paused = 0u;
     silence_pulse1();
+    NR50_REG = MASTER_FULL;  /* a fade must not leave SFX attenuated */
 }
 
-/* Silence the channel too — otherwise a note with no length/envelope decay
- * (see play_note()) keeps sounding indefinitely while paused, producing a
- * stuck drone on any screen that pauses BGM (e.g. options). */
-void bgm_pause(void)  { bgm_paused = 1u; silence_pulse1(); }
-void bgm_resume(void) { bgm_paused = 0u; }
+/* NR50 goes 0x00..0x77, one level on both speakers = 0x11 */
+static void fade_step(void) {
+    if (--g_fade_cnt) return;
+    g_fade_cnt = g_fade_period;
+    if (g_fade_dir == BGM_FADE_IN) {
+        /* compare first: starting at full must not overshoot into the Vin bits */
+        if (NR50_REG == MASTER_FULL) g_fade_dir = BGM_FADE_NONE;
+        else NR50_REG += 0x11u;
+    } else if (NR50_REG) {
+        NR50_REG -= 0x11u;
+    } else {
+        bgm_stop();  /* NR50 = 0 is not mute */
+    }
+}
 
 void bgm_vbl_update(void) {
-    if (!bgm_song || bgm_paused || !(NR52_REG & 0x80u)) return;
+    BgmNote note;
+    uint8_t vol;
+
+    if (!(NR52_REG & 0x80u)) return;
+    if (g_sfx_ticks) g_sfx_ticks--;
+    if (g_fade_dir) fade_step();
+    if (!bgm_song || g_bgm_paused) return;
+
+    /* Duck/unduck the sounding note: a new NR12 volume needs a retrigger */
+    vol = bgm_volume();
+    if (NR12_REG && NR12_REG != vol) {
+        NR12_REG = vol;
+        NR14_REG = bgm_nr14;
+    }
 
     if (bgm_ticks > 0u) { bgm_ticks--; return; }
 
     bgm_idx++;
-    const BgmNote *note = &bgm_song[bgm_idx];
-    if (note->duration == 0u) { bgm_idx = 0u; note = bgm_song; }
-    play_note(note);
-    bgm_ticks = note->duration;
+    read_note(&note);
+    if (!note.duration) {
+        if (!note.freq) {
+            bgm_stop();
+            return;
+        }
+        bgm_idx = 0u;
+        read_note(&note);
+    }
+    play_note(&note);
+    bgm_ticks = note.duration;
 }

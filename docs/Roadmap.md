@@ -86,48 +86,53 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 - [x] **BGM Driver**: lightweight custom VBL note sequencer (`bgm.c`) using Pulse1; no external dependency
 - [x] **Tick timing**: `bgm_vbl_update()` registered via `add_VBL()` — fires every VBL (~60 Hz)
-- [ ] **Panning/stereo** for CGB and DMG fallback; master volume consistent with `settings.sound_on`
-- [ ] **ROM banking management** for music patterns/instruments (banked audio assets)
+- [x] **Panning/stereo**: per-SFX NR51 mask (all presets centred for now; same register on DMG and CGB); master volume consistent with `settings.sound_on`
+- [x] **ROM banking**: songs in autobanked `bgm_songs.c`, read by the bank-0 ISR with bank save/restore; SFX table banked with `audio.c`
 
 ### 9.2 Background Music (BGM)
 
-- [x] API: `bgm_init()`, `bgm_play(song)`, `bgm_stop()`, `bgm_pause()`, `bgm_resume()`
-- [ ] **Transitions**: non-blocking `bgm_fade_in/out(ms)`
+- [x] API: `bgm_play(BgmSongId)`, `bgm_stop()`, `bgm_pause()`, `bgm_resume()`
+- [x] **Transitions**: non-blocking `bgm_fade_in/out(frames)` on master volume
 - [x] **Channel allocation**: BGM uses Pulse1 (NR10-NR14); leaves Pulse2/Noise free for SFX
 - [ ] **Asset pipeline**: richer song format (tracker-style, banked)
 - [ ] Minimum tracks:
-  - [ ] Short Splash/Intro
-  - [x] Title loop (`demo_song` — C-major arpeggio, plays on title screen)
+  - [x] Short Splash jingle (one-shot)
+  - [x] Title loop (C-major arpeggio)
   - [ ] Options ambience
-  - [ ] Gameplay loop
-  - [ ] Game Over sting
+  - [x] Gameplay loop
+  - [x] Game Over sting (one-shot)
+  - [x] Intro cutscene loop, CAPPUCCOM splash jingle, treasure fanfare
 - [x] **Budget**: VBL update < 1% CPU; song data in ROM as `const BgmNote[]`
 
 ### 9.3 Sound Effects (SFX)
 
-- [x] API: `sfx_play(id)` — Pulse2-only, no priority queue (Phase 1)
-- [ ] Priority queue: `sfx_play(id, prio)` with preemption
+- [x] API: `sfx_play(id)`
+- [x] Priority: per-preset `prio`, lower priority SFX are dropped while a higher one plays (no queue)
 - [ ] **Channel policy**:
-  - [ ] Noise: hits/steps
+  - [x] Noise: hits/steps
   - [x] Pulse2: UI click/confirm, gameplay SFX
   - [ ] Wave (occasional): short special effects
-- [ ] **Interaction with BGM**:
-  - [ ] Light ducking of BGM during high-priority SFX
+- [x] **Interaction with BGM**:
+  - [x] Light ducking of BGM during high-priority SFX
 - [x] **Preset instruments**: UI (move, select, back), gameplay (step, pickup, error)
 - [ ] **SFX table**: alert, more gameplay variants
 
 ### 9.4 State/Configuration
 
-- [x] `settings.sound_on` turns APU on/off: fast muting (NR52) + channel state restore
+- [x] `settings.sound_on` turns APU on/off: fast muting (NR52) + the requested song restarts on re-enable
 - [ ] **DEBUG mode**: overlay with channel levels, simplified VU, FPS vs audio tick
 - [x] **Failsafe**: if driver not initialized → API no-op
 
 ### 9.5 Flow Integration
 
-- [ ] Splash: short jingle
-- [x] Title: BGM loop (`demo_song`); pauses when entering options, resumes on exit
+- [x] Splash: short jingle (one per splash)
+- [x] Intro cutscene: walking loop
+- [x] Treasure: one-shot fanfare, then the gameplay loop restarts
+- [x] Title: BGM loop; pauses when entering options, resumes on exit, fades out on START
+- [x] Gameplay: BGM loop with fade in/out
+- [x] Game Over: one-shot sting
 - [x] Options menu: SFX for move/confirm/back
-- [x] Gameplay: SFX on step (throttled), pickup, life lost/error
+- [x] Gameplay: SFX on step (throttled), life lost/error
 
 ### 9.6 Performance & Safety
 
@@ -153,7 +158,7 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 12. Testing & Debug
 
-- [x] Headless ROM tests for `save`, `utils`, `world` (`tests/rom/`, run by `tests/test_rom.py`) and Python tests for the asset pipeline
+- [x] Headless ROM tests for `save`, `utils`, `world`, `bank`, `audio` (`tests/rom/`, run by `tests/test_rom.py`) and Python tests for the asset pipeline
 - [ ] Test on emulators (BGB, SameBoy) and real hardware
 - [ ] Edge cases: simultaneous input, frame_counter overflow, incompatible palettes
 - [ ] Verify complete multilanguage behavior
@@ -164,10 +169,10 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
   - [ ] Version migration (if `SaveSlot` layout changes)
 - [ ] **Audio tests**:
   - [ ] Verify BGM update timing (no stutter) at 60 FPS
-  - [ ] SFX priority over BGM (channel rubber-banding) and ducking
+  - [x] SFX priority over BGM (channel rubber-banding) and ducking
   - [ ] Panning/stereo on CGB and DMG fallback
   - [ ] Input→SFX latency < 1 frame in menus
-  - [ ] Instant mute/unmute and channel state restore
+  - [x] Instant mute/unmute and channel state restore
 
 ---
 

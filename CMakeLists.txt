@@ -13,6 +13,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/main.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/bgm.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/bgm_songs.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/game_system.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/game_settings.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/game_state.c"
@@ -119,9 +120,10 @@ set(TEST_save_SRCS  src/save.c src/game_state.c src/game_settings.c src/lang.c)
 set(TEST_utils_SRCS src/utils.c)
 set(TEST_world_SRCS src/game_objects.c src/npc.c src/lang.c src/game_state.c)
 set(TEST_bank_SRCS  tests/rom/bank_data.c tests/rom/bank_data2.c)
+set(TEST_audio_SRCS src/audio.c src/bgm.c src/bgm_songs.c)
 file(MAKE_DIRECTORY "${TEST_DIR}")
 set(TEST_ROMS "")
-foreach(t save utils world bank)
+foreach(t save utils world bank audio)
   set(srcs "${CMAKE_CURRENT_SOURCE_DIR}/tests/rom/test_${t}.c")
   foreach(f ${TEST_${t}_SRCS})
     list(APPEND srcs "${CMAKE_CURRENT_SOURCE_DIR}/${f}")

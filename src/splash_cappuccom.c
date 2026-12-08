@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "audio.h"
+#include "bgm.h"
 #include "utils.h"
 
 #include "splash_cappuccom_logo.h"
@@ -40,6 +41,7 @@ static void animate(const palette_color_t *pal) {
     uint8_t f;
 
     splash_fade(pal, SPLASH_FADE_IN);
+    bgm_play(BGM_CAPPUCCOM_JINGLE);
 
     for (f = 0u; f < 96u; f++) {
         if (splash_wait(1u)) return;

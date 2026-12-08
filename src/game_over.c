@@ -3,6 +3,7 @@
 #include <gb/gb.h>
 #include <stdio.h>
 #include "game_over.h"
+#include "bgm.h"
 #include "game_settings.h"
 #include "utils.h"
 #include "lang.h"
@@ -40,6 +41,7 @@ void show_game_over_screen(GameOverReason reason, uint16_t score) BANKED {
     }
 
     /* Fade in from black */
+    bgm_play(BGM_GAMEOVER_STING);
     fade_from_black(12u);
 
     /* Wait a moment before allowing input (180 frames = ~3 seconds at 60 FPS) */

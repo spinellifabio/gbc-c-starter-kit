@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "audio.h"
+#include "bgm.h"
 #include "gameplay.h"
 #include "world_defs.h"
 #include "world_map.h"
@@ -477,6 +478,8 @@ GameplayResult gameplay_screen(void) BANKED {
     SHOW_BKG;
     SHOW_SPRITES;
     DISPLAY_ON;
+    bgm_play(BGM_GAMEPLAY);
+    bgm_fade_in(30u);
 
     dialogue_show_text(lang_str(STR_GAMEPLAY_HINT));
     wait_vbl_done(); /* ensure VRAM writes settle before loop starts */
@@ -501,6 +504,7 @@ GameplayResult gameplay_screen(void) BANKED {
         }
     }
 
+    bgm_fade_out(12u);  /* runs while main() fades the screen to black */
     return game_result;
 }
 

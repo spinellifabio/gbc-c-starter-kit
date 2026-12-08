@@ -76,5 +76,18 @@ class Bank(RomCase):
     )
 
 
+class Audio(RomCase):
+    rom = "test_audio"
+    checks = (
+        "sound off is a no-op, request kept", "enabled while paused stays silent",
+        "resume plays the song", "ISR restores the ROM bank", "title loops",
+        "jingle plays once", "step on noise, BGM untouched", "higher priority preempts",
+        "lower priority dropped", "BGM ducks", "BGM volume restored", "fade out halfway",
+        "fade out ends silent", "fade in starts low", "fade in ends full",
+        "new song cancels a running fade", "fade in from full does not overshoot",
+        "cappuccom jingle ends in time", "treasure fanfare plays once", "intro loops",
+    )
+
+
 if __name__ == "__main__":
     unittest.main()

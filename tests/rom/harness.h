@@ -9,7 +9,7 @@
 
 #define SRAM          ((volatile uint8_t *)0xA000)
 #define RESULT_ADDR   0x100u
-#define MAX_CHECKS    16u
+#define MAX_CHECKS    32u
 
 static uint8_t results[MAX_CHECKS];
 static uint8_t n_checks;
