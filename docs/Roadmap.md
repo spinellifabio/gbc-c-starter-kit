@@ -158,15 +158,15 @@ This roadmap defines the steps to complete the text-based prototype on GameBoy C
 
 ## 12. Testing & Debug
 
-- [x] Headless ROM tests for `save`, `utils`, `world`, `bank`, `audio` (`tests/rom/`, run by `tests/test_rom.py`) and Python tests for the asset pipeline
-- [ ] Test on emulators (BGB, SameBoy) and real hardware
+- [x] Headless ROM tests for `save`, `utils`, `world`, `bank`, `audio`, `lang` (`tests/rom/`, run by `tests/test_rom.py`) and Python tests for the asset pipeline
+- [ ] Test on emulators (BGB, SameBoy) and real hardware (checklist: `docs/testing.md`)
 - [ ] Edge cases: simultaneous input, frame_counter overflow, incompatible palettes
 - [ ] Verify complete multilanguage behavior
 - [ ] **Save tests**:
-  - [ ] Create new slot, overwrite, delete
-  - [ ] Checksum integrity and `CORRUPTED` handling
-  - [ ] Persistence across reboots/emulator save files
-  - [ ] Version migration (if `SaveSlot` layout changes)
+  - [ ] Create new slot, overwrite, delete (save layer tested; slot menu: `docs/testing.md` row 9)
+  - [ ] Checksum integrity and `CORRUPTED` handling (save layer tested; slot menu: `docs/testing.md` row 11)
+  - [x] Persistence across reboots/emulator save files
+  - [ ] Version migration (N/A until the `SaveSlot` layout changes; an unknown version already reads as `CORRUPTED`)
 - [ ] **Audio tests**:
   - [ ] Verify BGM update timing (no stutter) at 60 FPS
   - [x] SFX priority over BGM (channel rubber-banding) and ducking

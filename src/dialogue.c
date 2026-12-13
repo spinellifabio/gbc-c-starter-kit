@@ -15,16 +15,14 @@
 #include "palette.h"
 #include "vram_layout.h"
 
-#define DIALOG_BOX_WIDTH          20u
+#define INNER_DIALOGUE_BOX_WIDTH  DIALOGUE_TEXT_COLS
+#define DIALOG_BOX_WIDTH          (INNER_DIALOGUE_BOX_WIDTH + 2u)
 #define DIALOG_BOX_HEIGHT         5u
-#define INNER_DIALOGUE_BOX_WIDTH  (DIALOG_BOX_WIDTH - 2u)
 #define INNER_DIALOGUE_BOX_HEIGHT (DIALOG_BOX_HEIGHT - 2u)
 
 #define DIALOGUE_WIN_X            7u
 #define DIALOGUE_WIN_ONSCREEN_Y   ((DEVICE_SCREEN_HEIGHT * 8u) - (DIALOG_BOX_HEIGHT * 8u))
 #define DIALOGUE_WIN_OFFSCREEN_Y  (DEVICE_SCREEN_HEIGHT * 8u)
-
-#define DIALOGUE_TEXT_BUFFER (LANG_DLG_PAGE_COUNT * LANG_DLG_MAX_LINES_PER_PAGE * (INNER_DIALOGUE_BOX_WIDTH + 4u))
 
 static int16_t window_y_position = DIALOGUE_WIN_OFFSCREEN_Y;
 static uint8_t window_tile_base = 0u;
@@ -72,9 +70,9 @@ static uint8_t is_alpha_numeric(char c) {
 }
 
 static uint8_t should_break_line(const char *text, uint16_t index, uint8_t row_size) {
-    if (row_size >= INNER_DIALOGUE_BOX_WIDTH) return 1u;
     char c = text[index];
     if ((c == '\0') || (c == '\n')) return 0u;
+    if (row_size >= INNER_DIALOGUE_BOX_WIDTH) return 1u;
     if (is_alpha_numeric(c)) return 0u;
 
     uint8_t distance = (uint8_t)(row_size + 1u);

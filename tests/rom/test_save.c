@@ -19,7 +19,17 @@ static void fill(SaveSlot *s) {
 
 void main(void) {
     SaveSlot in, out;
-    uint8_t i;
+    uint8_t i, second_boot;
+
+    /* A finished result block means the runner booted us again on the same .sav. */
+    ENABLE_RAM; SWITCH_RAM(0);
+    second_boot = (uint8_t)(SRAM[RESULT_ADDR] == 0xA5u);
+    DISABLE_RAM;
+    if (second_boot) {
+        CHECK(save_slot_read(1u, &out) == SAVE_VALID && out.score == 0x4321u &&
+              out.lives == 3u && out.flags == SAVE_FLAG_TREASURE);
+        test_finish();
+    }
 
     for (i = 0u; i < SAVE_SLOT_COUNT; i++) save_slot_erase(i);
 
@@ -65,6 +75,13 @@ void main(void) {
     save_to_state(&out);
     CHECK(game_state.lives == 2u && game_state.score == 300u && game_state.level == 5u &&
           game_state.has_treasure == 0u && game_state.encountered_hazard == 1u);
+
+    /* overwrite replaces a used slot; the second boot reads this record back */
+    fill(&in);
+    save_slot_write(1u, &in);
+    in.score = 0x4321u;
+    save_slot_write(1u, &in);
+    CHECK(save_slot_read(1u, &out) == SAVE_VALID && out.score == 0x4321u);
 
     test_finish();
 }

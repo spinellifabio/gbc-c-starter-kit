@@ -25,10 +25,16 @@ class RomCase(unittest.TestCase):
         rom = ROOT / "build" / "test" / f"{cls.rom}.gbc"
         # sdld truncates map symbols to 9 chars: "_test_don"
         addr = re.search(r"([0-9A-F]{8})\s+_test_don\b", rom.with_suffix(".map").read_text()).group(1)
-        sav = rom.with_suffix(".sav")
-        sav.unlink(missing_ok=True)
-        subprocess.run([str(BGB), "-hf", "-br", addr[-4:], "-rom", str(rom)], check=True, timeout=60)
-        cls.sram = sav.read_bytes()[RESULT_OFFSET:]
+        cls.sav = rom.with_suffix(".sav")
+        cls.sav.unlink(missing_ok=True)
+        cls.command = [str(BGB), "-hf", "-br", addr[-4:], "-rom", str(rom)]
+        cls.sram = cls.boot()
+
+    @classmethod
+    def boot(cls):
+        """Runs the ROM on whatever .sav is there and returns its result block."""
+        subprocess.run(cls.command, check=True, timeout=60)
+        return cls.sav.read_bytes()[RESULT_OFFSET:]
 
     def test_all_checks_pass(self):
         self.assertEqual(self.sram[0], 0xA5, "test ROM did not finish")
@@ -44,7 +50,16 @@ class Save(RomCase):
         "erased slot is empty", "out-of-range write rejected", "write ok", "read is valid",
         "fields round-trip", "slots independent", "flipped byte -> corrupted",
         "bad version -> corrupted", "erase -> empty", "autosave read valid", "state round-trip",
+        "overwrite replaces slot",
     )
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.second_boot = cls.boot()
+
+    def test_save_persists_across_boots(self):
+        self.assertEqual(list(self.second_boot[:3]), [0xA5, 1, 1])
 
 
 class Utils(RomCase):
@@ -76,6 +91,16 @@ class Bank(RomCase):
         "tables in different banks", "table a readable", "table b readable",
         "banked call a", "banked call b",
     )
+
+
+class Lang(RomCase):
+    rom = "test_lang"
+    checks = tuple(
+        f"{lang}: {name}" for lang in ("EN", "IT") for name in (
+            "every string filled", "UI strings fit their space", "dialogue words fit the box",
+            "intro words fit the box", "intro fits the text buffer",
+        )
+    ) + ("out-of-range id is empty",)
 
 
 class Audio(RomCase):
